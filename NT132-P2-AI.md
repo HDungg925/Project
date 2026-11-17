@@ -127,10 +127,10 @@ Không có server, không có cloud. LAP-24 đã kiểm 04/11; LAP-16A, LAP-16B 
 
 | Kiểu (UC) | Pool | Loại pool | Chứa gì |
 |---|---|---|---|
-| Object (UC3–UC6) | `default.rgw.buckets.data` | EC profile `ec21` (k=2, m=1, failure-domain host) | Dữ liệu các bucket: `nhom2-data` (UC3, UC4, UC5) và bucket demo khác (T6) |
+| Object (UC3–UC6) | `default.rgw.buckets.data` | EC profile `ec21` (k=2, m=1, failure-domain host) | Dữ liệu các bucket: `nhom7-data` (UC3, UC4, UC5) và bucket demo khác (T6) |
 | Object (metadata) | Các pool RGW còn lại (index, meta, log…) | Replicated size 3 (bắt buộc, E2) | Index, metadata của RGW |
-| File (UC1) | 2 pool của CephFS `cephfs`: `cephfs.cephfs.meta`, `cephfs.cephfs.data` (do `ceph fs volume create` tự đặt [docs]) | Replicated size 3 (ĐỀ XUẤT) | 1 share SMB (tên ĐỀ XUẤT `nhom2-share`) trỏ vào một thư mục / subvolume trong CephFS [?] |
-| Block (UC2) | `rbd` (ĐỀ XUẤT) | Replicated size 3 (ĐỀ XUẤT) | 1 image `nhom2-disk` 1 GiB (ĐỀ XUẤT; cấp phát mỏng) |
+| File (UC1) | 2 pool của CephFS `cephfs`: `cephfs.cephfs.meta`, `cephfs.cephfs.data` (do `ceph fs volume create` tự đặt [docs]) | Replicated size 3 (ĐỀ XUẤT) | 1 share SMB (tên ĐỀ XUẤT `nhom7-share`) trỏ vào một thư mục / subvolume trong CephFS [?] |
+| Block (UC2) | `rbd` (ĐỀ XUẤT) | Replicated size 3 (ĐỀ XUẤT) | 1 image `nhom7-disk` 1 GiB (ĐỀ XUẤT; cấp phát mỏng) |
 
 - **Vì sao CephFS và RBD không dùng EC (ĐỀ XUẤT):** pool data mặc định của CephFS nên là replicated, EC chỉ nên làm pool data phụ [docs, chưa kiểm lại trên Tentacle]. RBD trên EC phải bật `allow_ec_overwrites` và vẫn cần một pool replicated cho metadata. Giữ EC ở một chỗ (data của RGW) để UC5 dễ giải thích.
 - **Số PG (E8, sửa 04/11):** khoảng 11–12 pool (RGW khoảng 7, CephFS 2, `rbd`, `.mgr`, có thể thêm pool của module `smb` [?]). Tentacle bật autoscaler mặc định; pool tạo không ghi `pg_num` bắt đầu với 1 PG [docs] → không còn nguy cơ vượt giới hạn 250 PG/OSD như ước tính cũ. Ngược lại, 3 pool chứa dữ liệu đặt `pg_num` cố định và tắt autoscaler (EC của RGW 32, `cephfs.cephfs.data` 16, `rbd` 8; nhóm đồng ý 04/11): để UC5 thấy rõ backfill sang ceph4 và để số PG không tự đổi giữa buổi demo. Ước tính khoảng 65 PG mỗi OSD khi có 3 OSD [dự kiến].

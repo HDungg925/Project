@@ -784,9 +784,9 @@ flowchart TB
 | Thành phần | Tên (ĐỀ XUẤT) | Ghi chú |
 |---|---|---|
 | CephFS volume | `cephfs` | `ceph fs volume create` tự tạo 2 pool `cephfs.cephfs.meta`, `cephfs.cephfs.data` [docs]. Dựng ở T7 cùng 2 MDS (F2, F3, F4) |
-| Subvolume | `nhom2` (nhóm subvolume mặc định) | Thư mục được chia sẻ. Tạo bằng lệnh của Ceph, không cần mount CephFS lên node nào (F5) |
-| Cụm SMB (khái niệm của module `smb`) | `nhom2-smb` | Xác thực kiểu `user` (Samba tự giữ danh sách user, không nối Active Directory); 1 Samba trên ceph2, không clustered |
-| Share | `nhom2-share` | Tên client nhìn thấy = share_id khi không đặt tên riêng [docs] |
+| Subvolume | `nhom7` (nhóm subvolume mặc định) | Thư mục được chia sẻ. Tạo bằng lệnh của Ceph, không cần mount CephFS lên node nào (F5) |
+| Cụm SMB (khái niệm của module `smb`) | `nhom7-smb` | Xác thực kiểu `user` (Samba tự giữ danh sách user, không nối Active Directory); 1 Samba trên ceph2, không clustered |
+| Share | `nhom7-share` | Tên client nhìn thấy = share_id khi không đặt tên riêng [docs] |
 | User SMB | `<user-smb>` | Mật khẩu: placeholder `<mat-khau-smb>`, không ghi vào tài liệu |
 
 **Chuẩn bị trước:**
@@ -796,13 +796,13 @@ flowchart TB
   ```
 - UC1-P2 (ceph1): tạo subvolume để chia sẻ [docs].
   ```bash
-  ceph fs subvolume create cephfs nhom2
-  ceph fs subvolume getpath cephfs nhom2    # đường dẫn thật của subvolume trong CephFS
+  ceph fs subvolume create cephfs nhom7
+  ceph fs subvolume getpath cephfs nhom7    # đường dẫn thật của subvolume trong CephFS
   ```
 - UC1-P3 (ceph1): bật module `smb` (nếu chưa bật) và tạo cụm SMB [docs].
   ```bash
   ceph mgr module enable smb
-  ceph smb cluster create nhom2-smb user \
+  ceph smb cluster create nhom7-smb user \
     --define-user-pass=<user-smb>%<mat-khau-smb> \
     --placement=ceph2 --clustering=never \
     --password-filter-out=hidden
@@ -814,29 +814,29 @@ flowchart TB
   - `--password-filter-out=hidden`: output của lệnh thay mật khẩu bằng dấu `*` [docs].
 - UC1-P4 (ceph1): tạo share. Module `smb` chỉ triển khai container Samba **sau khi cụm SMB có ít nhất 1 share** [docs].
   ```bash
-  ceph smb share create nhom2-smb nhom2-share cephfs / --subvolume=nhom2
+  ceph smb share create nhom7-smb nhom7-share cephfs / --subvolume=nhom7
   ```
-  Có `--subvolume` thì đường dẫn tính từ gốc của subvolume, nên `/` = gốc của `nhom2` [docs].
+  Có `--subvolume` thì đường dẫn tính từ gốc của subvolume, nên `/` = gốc của `nhom7` [docs].
 - UC1-P5 (ceph1): kiểm Samba chạy đúng chỗ.
   ```bash
   ceph smb cluster ls
-  ceph smb share ls nhom2-smb
+  ceph smb share ls nhom7-smb
   ceph orch ls              # có service smb; cột PLACEMENT là ceph2
   ceph orch ps ceph2        # có container Samba (có thể có thêm container cephfs-proxy, xem "Cần kiểm khi dựng")
   ```
 - UC1-P6 (Kali): cài `smbclient` (`sudo apt install smbclient`), rồi liệt kê share (cách kiểm của F1):
   ```bash
-  smbclient -L //192.168.122.12 -U <user-smb>     # nhập mật khẩu khi được hỏi; phải thấy nhom2-share
+  smbclient -L //192.168.122.12 -U <user-smb>     # nhập mật khẩu khi được hỏi; phải thấy nhom7-share
   ```
 - UC1-P7 (ceph1): ngay trước buổi demo, chụp lại output `ceph df` để so ở UC1-D3 (cột STORED của `cephfs.cephfs.data`).
 
 **Demo live:**
 ```bash
 # UC1-D1 · Trên host Kali: ghi file vào share qua SMB, rồi liệt kê (nhập mật khẩu khi được hỏi)
-smbclient //192.168.122.12/nhom2-share -U <user-smb> -c 'put baocao.pdf; ls'
+smbclient //192.168.122.12/nhom7-share -U <user-smb> -c 'put baocao.pdf; ls'
 
 # UC1-D2 · Trên host Kali: đọc lại file từ share với tên khác, so md5 với file gốc
-smbclient //192.168.122.12/nhom2-share -U <user-smb> -c 'get baocao.pdf baocao-tai-ve.pdf'
+smbclient //192.168.122.12/nhom7-share -U <user-smb> -c 'get baocao.pdf baocao-tai-ve.pdf'
 md5sum baocao.pdf baocao-tai-ve.pdf      # 2 giá trị phải trùng nhau
 
 # UC1-D3 · Trên ceph1: file đã nằm trong Ceph
@@ -845,7 +845,7 @@ ceph df                   # STORED của cephfs.cephfs.data tăng so với lúc 
 ```
 
 - **Đạt khi:** md5 trùng nhau; `ceph fs status` thấy MDS active; STORED của `cephfs.cephfs.data` tăng.
-- **Bằng chứng cho báo cáo:** output UC1-D1→D3; `ceph orch ps ceph2` (Samba chạy trên ceph2); `ceph smb share ls nhom2-smb`.
+- **Bằng chứng cho báo cáo:** output UC1-D1→D3; `ceph orch ps ceph2` (Samba chạy trên ceph2); `ceph smb share ls nhom7-smb`.
 - **Ý để nói:**
   - Samba là gateway nằm **trên đường đi** của dữ liệu (T5.3, luồng 1): `put` xong là dữ liệu đã nằm trong RADOS, không có bước đồng bộ như Cloud Sync của thiết kế cũ.
   - MDS chỉ nhận metadata (tên file, thư mục, quyền); dữ liệu file đi thẳng tới OSD.
@@ -860,24 +860,24 @@ ceph df                   # STORED của cephfs.cephfs.data tăng so với lúc 
 ### UC2 – Block: cấp ổ đĩa RBD (mức ngắn)
 
 - **Chứng minh:** O1; B2. **Capability:** CAP2. **Hạng:** Must (mức ngắn, vì Project 1 đã làm RBD cho máy ảo, T4.1).
-- **Thiết kế (ĐỀ XUẤT):** image `nhom2-disk` 1 GiB (cấp phát mỏng) trong pool `rbd` (replicated ×3). Host Kali là client: driver RBD trong kernel Kali (krbd) map image thành ổ `/dev/rbd0`; Kali format ext4 rồi mount. **Không có gateway:** krbd tự nói chuyện với MON và OSD (D17). Kali dùng user riêng `client.kali-rbd`, không dùng `client.admin` (K1).
+- **Thiết kế (ĐỀ XUẤT):** image `nhom7-disk` 1 GiB (cấp phát mỏng) trong pool `rbd` (replicated ×3). Host Kali là client: driver RBD trong kernel Kali (krbd) map image thành ổ `/dev/rbd0`; Kali format ext4 rồi mount. **Không có gateway:** krbd tự nói chuyện với MON và OSD (D17). Kali dùng user riêng `client.kali-rbd`, không dùng `client.admin` (K1).
 - **Cần có sẵn từ T7:** pool `rbd` (đã `rbd pool init`, `pg_num` nhỏ, E8); user `client.kali-rbd` (quyền `profile rbd` trên pool `rbd`, K1); trên Kali: gói `ceph-common`, `/etc/ceph/ceph.conf` (bản tối giản) và keyring của `client.kali-rbd` trong `/etc/ceph/`.
 
 **Chuẩn bị trước:**
 - UC2-P1 (ceph1): tạo image [docs].
   ```bash
-  rbd create --size 1024 rbd/nhom2-disk     # --size tính bằng MB: 1024 = 1 GiB; cấp phát mỏng
+  rbd create --size 1024 rbd/nhom7-disk     # --size tính bằng MB: 1024 = 1 GiB; cấp phát mỏng
   ```
 - UC2-P2 (Kali): `sudo mkdir -p /mnt/rbd`. Khi tập, chạy thử UC2-D1→D2 một lần; nếu `rbd device map` báo lỗi feature thì làm theo K3 (tạo lại image với `--image-feature layering`).
-- UC2-P3 (ceph1): image đã format khi tập thì lúc demo `mkfs.ext4` có thể hỏi xác nhận [?]. Trước buổi demo, xóa và tạo lại image để UC2-D1 bắt đầu từ ổ trống thật: `rbd rm rbd/nhom2-disk` [docs] rồi chạy lại UC2-P1.
+- UC2-P3 (ceph1): image đã format khi tập thì lúc demo `mkfs.ext4` có thể hỏi xác nhận [?]. Trước buổi demo, xóa và tạo lại image để UC2-D1 bắt đầu từ ổ trống thật: `rbd rm rbd/nhom7-disk` [docs] rồi chạy lại UC2-P1.
 
 **Demo live:**
 ```bash
 # UC2-D1 · Trên host Kali: map image thành ổ đĩa rồi format
 # (keyring của kali-rbd chỉ root đọc được nên các lệnh rbd chạy với sudo)
-sudo rbd ls --id kali-rbd                           # thấy nhom2-disk (pool mặc định là rbd)
-sudo rbd info rbd/nhom2-disk --id kali-rbd          # kích thước 1 GiB, các feature
-sudo rbd device map rbd/nhom2-disk --id kali-rbd    # in ra /dev/rbd0 [docs]
+sudo rbd ls --id kali-rbd                           # thấy nhom7-disk (pool mặc định là rbd)
+sudo rbd info rbd/nhom7-disk --id kali-rbd          # kích thước 1 GiB, các feature
+sudo rbd device map rbd/nhom7-disk --id kali-rbd    # in ra /dev/rbd0 [docs]
 lsblk /dev/rbd0                                     # một ổ 1G, như ổ cứng mới
 sudo mkfs.ext4 /dev/rbd0
 
@@ -894,7 +894,7 @@ ceph df                                             # pool rbd có STORED > 0 (m
 ```bash
 # Trên host Kali
 sudo umount /mnt/rbd
-sudo rbd device unmap /dev/rbd/rbd/nhom2-disk    # [docs]
+sudo rbd device unmap /dev/rbd/rbd/nhom7-disk    # [docs]
 sudo rbd device list                             # không còn dòng nào
 ```
 - Docs Tentacle viết `rbd device map`, `rbd device list`, `rbd device unmap`. Tên ngắn `rbd map`, `rbd showmapped`, `rbd unmap` (đang dùng ở K2, K3) còn chạy được không: [?], kiểm khi cài `ceph-common`.
@@ -909,8 +909,8 @@ sudo rbd device list                             # không còn dòng nào
 - **Chứng minh:** O1; B2. **Capability:** CAP3. **Hạng:** Must.
 
 **Chuẩn bị trước:**
-- UC3-P1 (ceph1): `radosgw-admin user create --uid=nhom2-owner --display-name="Nhom 2 owner"`.
-- UC3-P2 (Kali): profile `nhom2-owner`; `aws s3 mb s3://nhom2-data --profile nhom2-owner`.
+- UC3-P1 (ceph1): `radosgw-admin user create --uid=nhom7-owner --display-name="Nhom 7 owner"`.
+- UC3-P2 (Kali): profile `nhom7-owner`; `aws s3 mb s3://nhom7-data --profile nhom7-owner`.
 - UC3-P3 (Kali): cấu hình rclone `~/.config/rclone/rclone.conf`:
   ```ini
   [ceph]
@@ -940,18 +940,18 @@ sudo rbd device list                             # không còn dòng nào
   )
   # URL chỉ có hiệu lực 60 giây (gotcha S5)
   print(s3.generate_presigned_url(
-      "get_object", Params={"Bucket": "nhom2-data", "Key": "baocao.pdf"}, ExpiresIn=60))
+      "get_object", Params={"Bucket": "nhom7-data", "Key": "baocao.pdf"}, ExpiresIn=60))
   ```
 - UC3-P5 (Kali): tạo file 100 MB cho phần multipart: `dd if=/dev/urandom of=file100.bin bs=1M count=100`. (`baocao.pdf`, `nho.txt`: phần file mẫu dùng chung ở đầu T6.)
 
 **Demo live:**
 ```bash
 # UC3-D1 · Trên host Kali: aws cli
-aws s3 cp baocao.pdf s3://nhom2-data/ --profile nhom2-owner
-aws s3 ls s3://nhom2-data/ --profile nhom2-owner
+aws s3 cp baocao.pdf s3://nhom7-data/ --profile nhom7-owner
+aws s3 ls s3://nhom7-data/ --profile nhom7-owner
 
 # UC3-D2 · Trên host Kali: client thứ hai, cùng endpoint, cùng bucket
-rclone ls ceph:nhom2-data
+rclone ls ceph:nhom7-data
 
 # UC3-D3 · Trên host Kali: presigned URL
 URL=$(python3 presign.py)
@@ -959,22 +959,22 @@ curl -s -o /dev/null -w '%{http_code}\n' "$URL"     # mong đợi 200
 # chạy lại lệnh curl sau 60 giây (ví dụ ở cuối UC4) → mong đợi 403
 
 # UC3-D4 · Trên host Kali: multipart upload (aws cli tự chia part khi file lớn)
-aws s3 cp file100.bin s3://nhom2-data/ --profile nhom2-owner
-aws s3api head-object --bucket nhom2-data --key file100.bin --profile nhom2-owner
+aws s3 cp file100.bin s3://nhom7-data/ --profile nhom7-owner
+aws s3api head-object --bucket nhom7-data --key file100.bin --profile nhom7-owner
 # ETag có hậu tố "-N" nghĩa là object được upload thành N part (gotcha S3)
 ```
 - **Đạt khi:** hai client thấy cùng nội dung; presigned URL trả 200 rồi 403 sau khi hết hạn; ETag của `file100.bin` có hậu tố `-N`.
-- **UC3-S1 (Should, D14 CHƯA CHỐT): versioning, chống ghi đè và xóa nhầm (B1).** Dùng bucket riêng `nhom2-ver` (ĐỀ XUẤT), không bật trên `nhom2-data`: bucket đã bật versioning chỉ chuyển được sang tạm dừng (Suspended), không về lại trạng thái chưa bật [?: theo mô hình AWS S3, chưa kiểm trên RGW], và các bản cũ sẽ làm lệch số liệu `ceph df` của UC5.
+- **UC3-S1 (Should, D14 CHƯA CHỐT): versioning, chống ghi đè và xóa nhầm (B1).** Dùng bucket riêng `nhom7-ver` (ĐỀ XUẤT), không bật trên `nhom7-data`: bucket đã bật versioning chỉ chuyển được sang tạm dừng (Suspended), không về lại trạng thái chưa bật [?: theo mô hình AWS S3, chưa kiểm trên RGW], và các bản cũ sẽ làm lệch số liệu `ceph df` của UC5.
   ```bash
   # Trên host Kali
-  aws s3 mb s3://nhom2-ver --profile nhom2-owner
-  aws s3api put-bucket-versioning --bucket nhom2-ver \
-    --versioning-configuration Status=Enabled --profile nhom2-owner
-  echo "ban 1" > ghichu.txt && aws s3 cp ghichu.txt s3://nhom2-ver/ --profile nhom2-owner
-  echo "ban 2" > ghichu.txt && aws s3 cp ghichu.txt s3://nhom2-ver/ --profile nhom2-owner   # ghi đè
-  aws s3api list-object-versions --bucket nhom2-ver --prefix ghichu.txt --profile nhom2-owner
-  aws s3api get-object --bucket nhom2-ver --key ghichu.txt \
-    --version-id <VersionId của bản 1> ban-cu.txt --profile nhom2-owner
+  aws s3 mb s3://nhom7-ver --profile nhom7-owner
+  aws s3api put-bucket-versioning --bucket nhom7-ver \
+    --versioning-configuration Status=Enabled --profile nhom7-owner
+  echo "ban 1" > ghichu.txt && aws s3 cp ghichu.txt s3://nhom7-ver/ --profile nhom7-owner
+  echo "ban 2" > ghichu.txt && aws s3 cp ghichu.txt s3://nhom7-ver/ --profile nhom7-owner   # ghi đè
+  aws s3api list-object-versions --bucket nhom7-ver --prefix ghichu.txt --profile nhom7-owner
+  aws s3api get-object --bucket nhom7-ver --key ghichu.txt \
+    --version-id <VersionId của bản 1> ban-cu.txt --profile nhom7-owner
   cat ban-cu.txt     # mong đợi: ban 1
   ```
   Kết quả mong đợi: `list-object-versions` có 2 phiên bản; bản cũ vẫn lấy lại được dù đã bị ghi đè.
@@ -991,34 +991,34 @@ aws s3api head-object --bucket nhom2-data --key file100.bin --profile nhom2-owne
   {"Version":"2012-10-17","Statement":[{"Sid":"ReadOnlyAlice","Effect":"Allow",
     "Principal":{"AWS":["arn:aws:iam:::user/alice-ro"]},
     "Action":["s3:GetObject","s3:ListBucket"],
-    "Resource":["arn:aws:s3:::nhom2-data","arn:aws:s3:::nhom2-data/*"]}]}
+    "Resource":["arn:aws:s3:::nhom7-data","arn:aws:s3:::nhom7-data/*"]}]}
   ```
   ```bash
-  aws s3api put-bucket-policy --bucket nhom2-data --policy file://policy-ro.json --profile nhom2-owner
+  aws s3api put-bucket-policy --bucket nhom7-data --policy file://policy-ro.json --profile nhom7-owner
   ```
 ```bash
 # UC4-D1 · Trên host Kali: alice-ro được liệt kê và đọc
-aws s3 ls s3://nhom2-data/ --profile alice-ro
+aws s3 ls s3://nhom7-data/ --profile alice-ro
 # UC4-D2 · Trên host Kali: alice-ro ghi → mong đợi AccessDenied (403)
-aws s3 cp nho.txt s3://nhom2-data/ --profile alice-ro
+aws s3 cp nho.txt s3://nhom7-data/ --profile alice-ro
 ```
-- **Đạt khi:** D1 thành công, D2 bị AccessDenied; cùng lệnh đó với `nhom2-owner` thì thành công.
+- **Đạt khi:** D1 thành công, D2 bị AccessDenied; cùng lệnh đó với `nhom7-owner` thì thành công.
 
 **Tầng 2: IAM Accounts (Should)** [docs Squid accounts; chưa chạy]
 ```bash
 # Trên ceph1: tạo account và root user của account
-radosgw-admin account create --account-name=nhom2
-radosgw-admin user create --uid=nhom2-root --display-name=nhom2-root \
+radosgw-admin account create --account-name=nhom7
+radosgw-admin user create --uid=nhom7-root --display-name=nhom7-root \
   --account-id=<RGW + 17 chữ số> --account-root --gen-access-key --gen-secret
 ```
 ```bash
-# Trên host Kali, bằng profile nhom2-root (IAM API đi qua cùng endpoint RGW)
-aws iam create-group --group-name readonly --profile nhom2-root
+# Trên host Kali, bằng profile nhom7-root (IAM API đi qua cùng endpoint RGW)
+aws iam create-group --group-name readonly --profile nhom7-root
 aws iam put-group-policy --group-name readonly --policy-name ro \
-  --policy-document file://iam-ro.json --profile nhom2-root
-aws iam create-user --user-name bob --profile nhom2-root
-aws iam add-user-to-group --group-name readonly --user-name bob --profile nhom2-root
-aws iam create-access-key --user-name bob --profile nhom2-root
+  --policy-document file://iam-ro.json --profile nhom7-root
+aws iam create-user --user-name bob --profile nhom7-root
+aws iam add-user-to-group --group-name readonly --user-name bob --profile nhom7-root
+aws iam create-access-key --user-name bob --profile nhom7-root
 ```
 - `iam-ro.json` là identity policy, không có Principal: Allow `s3:GetObject`, `s3:ListBucket` trên bucket của account (tên: CHƯA CHỐT).
 - Group `uploader`: như trên, thêm `s3:PutObject`.
@@ -1042,7 +1042,7 @@ aws iam create-access-key --user-name bob --profile nhom2-root
 **Chuẩn bị trước:**
 - UC5-P1: pool EC đã được tạo **trước** RGW (T7.11); `ceph osd pool get default.rgw.buckets.data min_size` trả về 2.
 - UC5-P2 (Kali): `dd if=/dev/urandom of=test200.bin bs=1M count=200`, rồi `md5sum test200.bin`. Ghi lại giá trị md5.
-- UC5-P3 (Kali): `aws s3 cp test200.bin s3://nhom2-data/ --profile nhom2-owner`.
+- UC5-P3 (Kali): `aws s3 cp test200.bin s3://nhom7-data/ --profile nhom7-owner`.
 - UC5-P4 (ceph4, làm ở T7): ceph4 chuẩn bị như các node khác nhưng **chưa** thêm vào cụm: H9, `/etc/hosts`, khóa SSH của cụm (từ ceph1, như T7.9), image Ceph kéo sẵn (N2). Đĩa OSD 15 GB để trống.
 - UC5-P5 (ceph1): trước khi thêm host, ghim placement (N1, F4). Kiểm bằng `ceph orch ls`: cột PLACEMENT của mon, mgr, mds, rgw, smb đều là tên host cụ thể; không có spec OSD `--all-available-devices`. Service có PLACEMENT `*` (ví dụ `crash`; `node-exporter` nếu cụm có monitoring stack) sẽ tự đặt lên ceph4 → image của các service đó cũng phải có sẵn trên ceph4 [?] (bổ sung cho N2, xử lý ở T7).
 - UC5-P6 (Kali, để tập lại nhiều lần): snapshot cả 4 VM lúc ceph4 **chưa** vào cụm (H3). Tập xong thì revert cả 4 VM về snapshot đó. Không gỡ ceph4 khỏi cụm bằng cách khác: gỡ có kế hoạch (drain) nằm ngoài phạm vi (D18).
@@ -1080,9 +1080,9 @@ virsh -c qemu:///system destroy ceph3
 ceph -s            # mong đợi HEALTH_WARN, PG degraded/undersized nhưng vẫn active
 
 # UC5-D7 · Trên host Kali: đọc lại và ghi mới khi đang thiếu 1 node
-aws s3 cp s3://nhom2-data/test200.bin ./tai-ve.bin --profile nhom2-owner
+aws s3 cp s3://nhom7-data/test200.bin ./tai-ve.bin --profile nhom7-owner
 md5sum tai-ve.bin  # phải trùng với md5 ở UC5-P2
-aws s3 cp nho.txt s3://nhom2-data/ --profile nhom2-owner   # vẫn ghi được
+aws s3 cp nho.txt s3://nhom7-data/ --profile nhom7-owner   # vẫn ghi được
 
 # UC5-D8 · Trên host Kali: bật lại ceph3, trong vòng 10 phút kể từ UC5-D5 (N4); recovery chạy nền, quay lại xem ở cuối UC6
 virsh -c qemu:///system start ceph3
@@ -1156,8 +1156,8 @@ done
   ceph config show <tên daemon rgw> rgw_max_put_size     # kiểm giá trị đang chạy (gotcha R4)
   # Trên host Kali: tạo file 150 MB
   dd if=/dev/urandom of=big150.bin bs=1M count=150
-  aws s3api put-object --bucket nhom2-data --key big150.bin --body big150.bin --profile nhom2-owner  # mong đợi bị từ chối
-  aws s3 cp big150.bin s3://nhom2-data/ --profile nhom2-owner     # multipart, mong đợi thành công
+  aws s3api put-object --bucket nhom7-data --key big150.bin --body big150.bin --profile nhom7-owner  # mong đợi bị từ chối
+  aws s3 cp big150.bin s3://nhom7-data/ --profile nhom7-owner     # multipart, mong đợi thành công
   ```
 - **Bảng giới hạn S3 API để nói** (không cần demo hết): tối đa 10.000 part; part tối thiểu 5 MiB; `rgw_max_put_size`; số bucket mỗi user; tên bucket 3–63 ký tự. Xem giá trị thật bằng `ceph config help <tên tùy chọn>`.
 
@@ -1381,7 +1381,7 @@ ceph osd pool autoscale-status                             # pool này: PG_NUM 3
 
 ```bash
 # Trên ceph1
-ceph orch apply rgw nhom2 --placement="1 ceph1"     # D10 chốt 2 instance thì dùng "2 ceph1 ceph2"
+ceph orch apply rgw nhom7 --placement="1 ceph1"     # D10 chốt 2 instance thì dùng "2 ceph1 ceph2"
 ceph orch ls rgw                                      # xem port (thường là 80)
 radosgw-admin zone get --rgw-zone=default             # data_pool phải là default.rgw.buckets.data
 ceph osd pool ls detail                               # chỉ data pool là erasure, còn lại replicated
@@ -1393,7 +1393,7 @@ ceph osd pool ls detail                               # chỉ data pool là eras
 
 ```ini
 # ~/.aws/config
-[profile nhom2-owner]
+[profile nhom7-owner]
 region = us-east-1
 endpoint_url = http://192.168.122.11
 request_checksum_calculation = when_required
@@ -1403,11 +1403,11 @@ s3 =
 ```
 ```ini
 # ~/.aws/credentials (không chép file này vào chat AI)
-[nhom2-owner]
+[nhom7-owner]
 aws_access_key_id = <ACCESS_KEY>
 aws_secret_access_key = <SECRET_KEY>
 ```
-- Lặp lại cho `alice-ro`, `nhom2-root`, `quota-user`, `rl-user` (user tạo ở mục chuẩn bị của UC3, UC4, UC6).
+- Lặp lại cho `alice-ro`, `nhom7-root`, `quota-user`, `rl-user` (user tạo ở mục chuẩn bị của UC3, UC4, UC6).
 - `endpoint_url` trong profile cần aws cli v2 bản đủ mới [?]. Nếu không nhận, dùng `--endpoint-url` trong từng lệnh.
 
 ### T7.14 CephFS và MDS (UC1; gotcha F2, F3, F4, E8)
@@ -1587,7 +1587,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
   - **> 90 giây** → phương án (c): chiếu video UC5-V2 cho phần thêm node, làm UC5-D5→D8 live với 3 node (không bật ceph4).
   - Quyết định trước buổi báo cáo, không quyết giữa chừng. Nếu đang live mà backfill chạy quá lâu: không cho ceph3 chết khi backfill chưa xong (N3); chiếu video phần node chết, rồi quay lại `ceph -s` ở cuối UC6.
   - Lý do chọn 90 giây: UC5 có 3:30 (210 s) = D1–D2 khoảng 30 s + D5–D7 khoảng 60 s (nói objective/benefit trong 30 s chờ, E5) + D8 khoảng 10 s + chuyển tab, chuyển slide khoảng 20 s → còn khoảng 90 s cho D3–D4. Lúc chờ backfill thì nói phần "thêm node" (UC5, "Lúc chờ backfill").
-- **Làm sẵn trước buổi (không làm live):** mọi bước `UCx-Pn`; upload `test200.bin` (UC5-P3); tạo lại image `nhom2-disk` (UC2-P3); snapshot cả 4 VM lúc ceph4 chưa vào cụm (T7.19).
+- **Làm sẵn trước buổi (không làm live):** mọi bước `UCx-Pn`; upload `test200.bin` (UC5-P3); tạo lại image `nhom7-disk` (UC2-P3); snapshot cả 4 VM lúc ceph4 chưa vào cụm (T7.19).
 - **Thay bằng video:** UC5-V1, UC6-V1, UC5-V2 (nếu backfill quá ngưỡng), và các phần Should/Could nếu có làm.
 - **Video dự phòng:** quay cho cả 6 UC từ lab thật (M3).
 
@@ -1617,8 +1617,8 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 **15 phút trước:**
 - [ ] Pin sạc đầy, đã tắt chế độ sleep khi gập máy (gotcha M4).
 - [ ] ceph4 đang tắt; `ceph osd tree` chỉ có 3 host.
-- [ ] `ceph fs status cephfs`: MDS active, có standby; từ Kali `smbclient -L //192.168.122.12 -U <user-smb>` thấy `nhom2-share` (F1).
-- [ ] `sudo rbd device list` trống; image `nhom2-disk` là image mới tạo (UC2-P3).
+- [ ] `ceph fs status cephfs`: MDS active, có standby; từ Kali `smbclient -L //192.168.122.12 -U <user-smb>` thấy `nhom7-share` (F1).
+- [ ] `sudo rbd device list` trống; image `nhom7-disk` là image mới tạo (UC2-P3).
 - [ ] Bucket `quota-test` rỗng (xóa k1–k3 của lần tập trước).
 - [ ] `rl-user` không được dùng trong phút trước khi demo.
 - [ ] Ngưỡng đầy đang là 0.85 / 0.90 / 0.95; `min_size` của pool EC = 2.
@@ -1658,7 +1658,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 15 | Authentication khác Authorization thế nào? | Xác thực "bạn là ai" (chữ ký SigV4) khác với phân quyền "bạn được làm gì" (policy) |
 | 16 | IAM policy khác bucket policy ra sao? | Identity policy gắn vào user/group/role; resource policy gắn vào bucket và có trường Principal |
 | 17 | Vì sao Deny tường minh luôn thắng Allow? | Để một lệnh cấm chắc chắn có hiệu lực, dù có nhiều policy cùng cho phép |
-| 18 | (Sửa 04/11) Least privilege là gì? Ví dụ trong lab? | Chỉ cấp đúng quyền cần. `alice-ro` chỉ có GetObject, ListBucket trên `nhom2-data` (UC4); host Kali dùng `client.kali-rbd`, chỉ có `profile rbd` trên pool `rbd`, không có keyring admin (K1) |
+| 18 | (Sửa 04/11) Least privilege là gì? Ví dụ trong lab? | Chỉ cấp đúng quyền cần. `alice-ro` chỉ có GetObject, ListBucket trên `nhom7-data` (UC4); host Kali dùng `client.kali-rbd`, chỉ có `profile rbd` trên pool `rbd`, không có keyring admin (K1) |
 | 19 | Vì sao không dùng key của root hằng ngày? | Lộ một key là mất toàn bộ account; key root không giới hạn được bằng policy |
 | 20 | k, m là gì? EC 2+1 chịu mất mấy node? | k mảnh dữ liệu, m mảnh parity; chịu mất m = 1 node |
 | 21 | Vì sao EC tiết kiệm hơn replication? | Dung lượng dùng được k/(k+m): 2/3 so với 1/3 của replica 3 |
@@ -1730,7 +1730,7 @@ Kinh nghiệm: chưa ai dùng Ceph, S3, Samba. Ai cũng phải giải thích đ�
 | Hạng | Nội dung |
 |---|---|
 | **Must** | Cụm A trên LAP-24: 3 node Ceph + RGW + CephFS/SMB + RBD, ceph4 chuẩn bị sẵn (T7) · UC1 D1–D3 · UC2 D1–D2 · UC3 D1–D4 · UC4 tầng 1 (user + bucket policy) · UC5 D1–D8 (phần thêm node có thể thay bằng video V2) · UC6 D1–D2 + V1 (video) · T1 có nguồn (Q8) · 5 sơ đồ kiến trúc (đã có, T5) · bảng truy vết T2 · video dự phòng cho cả 6 UC · 17 slide · tập demo 2 lần |
-| **Should** (theo thứ tự) | 1. Versioning `nhom2-ver` (UC3-S1; củng cố B1, vì B1 hiện chỉ dựa vào UC5, T2.3; rẻ) · 2. Video `min_size 3` (UC5-V1) · 3. IAM Accounts có group (UC4 tầng 2) · 4. `rgw_max_put_size` (UC6-S1) · 5. TLS cho RGW (D14) · 6. RGW 2 instance (D10) · 7. So sánh với pool replicated (UC5-S1) |
+| **Should** (theo thứ tự) | 1. Versioning `nhom7-ver` (UC3-S1; củng cố B1, vì B1 hiện chỉ dựa vào UC5, T2.3; rẻ) · 2. Video `min_size 3` (UC5-V1) · 3. IAM Accounts có group (UC4 tầng 2) · 4. `rgw_max_put_size` (UC6-S1) · 5. TLS cho RGW (D14) · 6. RGW 2 instance (D10) · 7. So sánh với pool replicated (UC5-S1) |
 | **Could** | Object Lock · AssumeRole/STS · Cloud Transition / Cloud Restore · ingress (haproxy + keepalived) · s3cmd · monitoring stack (D19, xem lại nếu dư RAM) · script hóa việc dựng lab (hướng DevOps) |
 | **Loại khỏi phạm vi** | TrueNAS, ZFS, Cloud Sync (D15) · NFS export bucket (D9) · gỡ node có kế hoạch (drain) (D18) · SMB clustered (CTDB) · RBD cho máy ảo / Proxmox, NVMe-oF, iSCSI · multisite · AWS S3 thật (trừ khi thầy yêu cầu, Q2) · phương án A-16 · benchmark |
 
@@ -1836,6 +1836,7 @@ Kinh nghiệm: chưa ai dùng Ceph, S3, Samba. Ai cũng phải giải thích đ�
 | 28/10/2026 | Dũng | Hỏi riêng thầy về TrueNAS | Thầy: chỉ cần Ceph, không cần TrueNAS (D15); góp ý phần demo | Cập nhật tài liệu theo thiết kế mới |
 | 03/11–04/11/2026 | Phan Hoàng Dũng (LAP-24), cùng trợ lý AI | Cập nhật 2 file lên v3.0 theo D15–D20 (chia 9 task, duyệt từng task); vẽ lại 5 sơ đồ, kiểm trên Mermaid 11 và 12; viết lại 5 file giải thích | File AI v3.0, tài liệu nhóm v3.0 | Dọn `/data`, dựng cụm A (T10.4) |
 | 04/11/2026 | Phan Hoàng Dũng (LAP-24) | Kiểm LAP-24: `lscpu`, `free -h`, `/data`; `uname -r`, `apt policy ceph-common`, `modinfo rbd` | i5-12450H 12 luồng, VT-x, Kali thấy 23 GiB; `/data` ext4 98 GB, có fstab; kernel 7.1.5, `ceph-common` 20.2.4+ds-2, có module `rbd` (K4) | — |
+| 06/11–07/11/2026 | Phan Hoàng Dũng, cùng trợ lý AI | Viết runbook dựng lab (thư mục `runbook/`, 8 file); đổi tên tài nguyên `nhom2-*` thành `nhom7-*` trong runbook và tài liệu nhóm (nhóm 7, đề tài 2) | Runbook v1.0; danh sách khác biệt so với T7 ở `runbook/07-operations-troubleshooting.md` mục 5 | Chạy runbook trên LAP-24, đổi nhãn [đã chạy] ở T6, T7 |
 | … | | | | |
 
 ---

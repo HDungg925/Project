@@ -28,7 +28,7 @@ Sau đó lần theo **4 con đường**:
 * **Giao diện (interface):** thỏa thuận về cách hai phần mềm nói chuyện. Có 2 kiểu:
   * *Giao thức mạng*: SMB, HTTP. Hai bên có thể nằm ở hai máy khác nhau.
   * *Thư viện (library)*: librados, libcephfs. Chương trình gọi hàm trong thư viện, thư viện lo phần mạng.
-* **REST/HTTP:** mỗi thao tác là một request HTTP tới một URL. Ví dụ: `PUT /nhom2-data/baocao.pdf` là ghi, `GET` cùng URL là đọc, `DELETE` là xóa. Bucket và key nằm ngay trong đường dẫn (path-style, gotcha S4).
+* **REST/HTTP:** mỗi thao tác là một request HTTP tới một URL. Ví dụ: `PUT /nhom7-data/baocao.pdf` là ghi, `GET` cùng URL là đọc, `DELETE` là xóa. Bucket và key nằm ngay trong đường dẫn (path-style, gotcha S4).
 * **SigV4:** client dùng secret key tính một chữ ký HMAC trên nội dung request và thời điểm gửi. Server tính lại rồi so sánh. **Secret key không bao giờ đi qua mạng.** Nhưng chú ý: SigV4 là *ký*, **không phải mã hóa**. Nội dung file vẫn đi dạng rõ qua HTTP.
 * **SMB2/3:** giao thức chia sẻ file kiểu Windows (cái bạn dùng khi mở `\\server\share`). Samba do Ceph quản lý chỉ hỗ trợ SMB2 và SMB3; không có SMB1, bản có lỗ hổng EternalBlue/WannaCry.
 * **Ổ khối (block device):** hệ điều hành thấy một ổ trống, ví dụ `/dev/rbd0`, rồi tự format (ví dụ ext4) và mount như ổ thật. **krbd** là driver RBD có sẵn trong kernel Linux; lệnh `rbd map` dùng nó để gắn một image RBD thành ổ.

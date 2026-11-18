@@ -1,6 +1,6 @@
 # NT132 · Project 2 (Ceph: block · file · object) · FILE NGỮ CẢNH CHO AI
 
-> **v3.1 · 04/11/2026** (v3.1: đổi tên B1, sửa mốc MinIO; v3.0 cập nhật theo D15–D20: bỏ TrueNAS, chỉ dùng Ceph cho cả block, file, object; bản trước: v2.1 · 21/10/2026). Dán file này ở đầu mỗi phiên AI mới, kèm một câu:
+> **v3.2 · 18/11/2026** (v3.2: điền số đo RAM lần 1 vào D11 và mục 3.2; v3.1: đổi tên B1, sửa mốc MinIO; v3.0 cập nhật theo D15–D20: bỏ TrueNAS, chỉ dùng Ceph cho cả block, file, object; bản trước: v2.1 · 21/10/2026). Dán file này ở đầu mỗi phiên AI mới, kèm một câu:
 > "Người đang chat: <tên>, dùng máy <LAP-24 / LAP-16A / LAP-16B>. Hôm nay cần: …"
 > Chi tiết (đặc tả UC, runbook, kiến trúc, nhật ký): `NT132-P2-TaiLieuNhom.md`. Chỉ dán phần cần cho phiên đó.
 > **Nhãn trạng thái:** CHỐT (nhóm đã quyết) · ĐỀ XUẤT (có phương án, chờ nhóm duyệt) · CHƯA CHỐT (chưa có câu trả lời; không tự điền).
@@ -65,7 +65,7 @@ Chi tiết từng UC: tài liệu nhóm T6. Hạng ưu tiên và giả định v
 | D8 | Máy demo = LAP-24 (của Dũng) | CHỐT 20/10 | Máy duy nhất có 24 GB RAM; nhóm chốt (Q7) | — |
 | D9 | ~~NFS export bucket RGW~~ | HỦY 03/11 | Nhóm chọn UC1 = SMB trên CephFS, bỏ phần file↔object (D16) | — |
 | D10 | RGW 2 instance (ceph1 + ceph2) | CHƯA CHỐT (đề xuất Should) | Bỏ SPOF của gateway | Có số đo RAM |
-| D11 | Phân bổ RAM phương án A (mục 3.2) | ĐỀ XUẤT, chờ đo (tính lại 04/11: 4 VM Ceph, tổng 16 GB, 8 vCPU; bỏ truenas, thêm MDS, Samba, `ceph4`) | Số đang là ước tính thô; phần cộng thêm cho MDS, Samba chưa có nguồn | Có số đo `free -h`, `ceph orch ps` lúc recovery |
+| D11 | Phân bổ RAM phương án A (mục 3.2): 5 / 4.5 / 3.5 / 3 GB | ĐỀ XUẤT, **đo lần 1 17/11** (lúc rảnh, sau UC1–UC6): đủ RAM, đề xuất giữ nguyên; chờ đo lúc backfill (bước 06) rồi nhóm chốt | Số đo mục 3.2: daemon dùng ≈ 1.0 / 0.77 / 0.35 GiB (ceph1/2/3); ước lượng lúc cao nhất ≤ 3.5 GiB mỗi node [đã chạy 17/11] | Số đo `free -h`, RAM daemon lúc backfill/recovery (E11) |
 | D12 | ~~Phương án B = 1 VM `ceph-aio`, 3 OSD, EC 2+1 failure-domain osd (RAM 9 GB)~~ | HỦY 04/11 → D20 | Không dựng B; cấu hình B giữ ở mục 3.2, tài liệu nhóm T7.21 để tham khảo | — |
 | D13 | OS cho node Ceph | CHƯA CHỐT (đề xuất Ubuntu Server 22.04 LTS) | Bảng OS của Tentacle liệt kê Ubuntu 22.04, không có 24.04 | Ceph thêm 24.04 vào bảng |
 | D14 | Versioning bucket (bucket của UC3; `nas-backup` không còn), TLS cho RGW, Object Lock | CHƯA CHỐT (đề xuất: versioning Should, TLS Should, Object Lock Could) | Hướng bảo mật; minh họa giảm rủi ro mất dữ liệu | — |
@@ -89,7 +89,7 @@ Chi tiết từng UC: tài liệu nhóm T6. Hạng ưu tiên và giả định v
 
 Không có server, không có cloud. LAP-24 đã kiểm 04/11; LAP-16A, LAP-16B không cần kiểm nữa vì không dựng phương án B (D20). Lệnh kiểm: tài liệu nhóm T7.1, T7.2. Ghi chú `lscpu` của LAP-24: 8 nhân nhưng 12 luồng (không phải 8 × 2 = 16) vì CPU dạng lai (hybrid): một số nhân chạy 2 luồng, số còn lại 1 luồng [?: theo thông số Intel, chưa tra lại]. Khi tính vCPU, dùng số luồng (dòng `CPU(s)`).
 
-### 3.2 Máy ảo: phương án A trên LAP-24 (ĐỀ XUẤT, chờ đo; tính lại 04/11 theo D15–D18)
+### 3.2 Máy ảo: phương án A trên LAP-24 (ĐỀ XUẤT; tính lại 04/11 theo D15–D18; đo lần 1 17/11, chờ đo lúc backfill)
 
 | VM | IP | RAM | vCPU | Đĩa (qcow2 cấp phát mỏng, ở `/data`) | Thành phần |
 |---|---|---|---|---|---|
@@ -104,8 +104,20 @@ Không có server, không có cloud. LAP-24 đã kiểm 04/11; LAP-16A, LAP-16B 
   - **CPU:** 8 vCPU trên 12 luồng thật → còn khoảng 4 luồng cho host [đã chạy 04/11, `lscpu`]. Không cần giảm vCPU.
   - **RAM:** lề chỉ khoảng 2.5 GiB khi đủ 4 VM → ĐỀ XUẤT để ceph4 tắt tới UC5 (còn 13 GB, lề khoảng 5.5 GiB). Thứ tự trong UC5 CHỐT 04/11 (T6): thêm ceph4 trước, node chết sau → từ lúc thêm ceph4 tới hết UC6, cả 4 VM cùng chạy (ceph4 đã giữ dữ liệu nên không tắt được). Thứ tự cả buổi: T8.
 - `osd_memory_target` = 2 GiB, tắt autotune (giữ như cũ).
+- **Số đo lần 1 (17/11, lúc rảnh, ngay sau UC1–UC6; Ubuntu 22.04, Ceph 20.2.5)** [đã chạy 17/11]:
+
+  | Máy | `free -h` (used / total) | RAM các daemon (systemd `MemoryCurrent`, có tính bộ nhớ đệm file) | Ước lượng lúc cao nhất |
+  |---|---|---|---|
+  | ceph1 (5 GB) | 910 MiB / 4.8 GiB | ≈ 1.0 GiB: mgr active 356M, rgw 237M, osd.0 194M, mon 143M, mds 44M, crash 17M | ≈ 3.3 GiB |
+  | ceph2 (4.5 GB) | 690 MiB / 4.3 GiB | ≈ 0.77 GiB: mgr standby 238M, osd.1 177M, Samba ≈ 159M, mon 136M, mds 47M, crash 14M | ≈ 3.5 GiB |
+  | ceph3 (3.5 GB) | 446 MiB / 3.3 GiB | ≈ 0.35 GiB: osd.2 177M, mon 153M, crash 20M | ≈ 2.6 GiB |
+  | Kali host (23 GiB) | 11 GiB / 23 GiB, swap 0 | 3 VM đang chạy (ceph4 tắt) | +3 GB khi bật ceph4 → lề ≈ 7 GiB |
+
+  - "Ước lượng lúc cao nhất" = OSD dùng đủ `osd_memory_target` 2 GiB + MDS tối đa 512 MiB (ceph2) + các daemon khác như số đo + khoảng 0.4 GiB cho hệ điều hành. Lúc đo OSD mới dùng ≈ 180 MiB vì cụm còn ít dữ liệu; lúc backfill OSD có thể vượt mục tiêu (E11) → **còn phải đo ở bước 06**.
+  - Kết luận lần 1: RAM phương án A **đủ**, đề xuất giữ nguyên (nhóm chốt sau lần đo lúc backfill).
+  - Trên ceph2, `ceph orch ps` không có cột MEM USE: `podman stats` của podman 3.4 lỗi `could not find any cgroup` khi có container Samba (hệ quả của H13, xem runbook 07 mục 5 dòng 20) → đo bằng systemd (runbook 4.2.4, 5.9). Số systemd khớp số cephadm trên ceph1/ceph3 (chênh 1–9 %).
 - **MDS** (Metadata Server, giữ "mục lục" của CephFS): `mds_cache_memory_limit` mặc định 4 GiB, và docs khuyến nghị ≥ 8 GB RAM cho MDS ở mức đó [docs Squid, tra qua công cụ tìm kiếm 02/11; giá trị mặc định 4 GiB đúng cả trên Tentacle: docs, mã nguồn 04/11] → lab hạ xuống 512 MiB (ĐỀ XUẤT; lab ít file nên MDS dùng ít [dự kiến]). Chạy 2 MDS (1 active, 1 standby): filesystem mặc định muốn có 1 MDS standby, thiếu thì cụm báo `MDS_INSUFFICIENT_STANDBY` và không lên HEALTH_OK (M1) [docs Tentacle: `ceph fs set <fs> standby_count_wanted <số>`, đặt 0 thì tắt cảnh báo này].
-- **Samba:** 1 instance, không clustered (không dùng CTDB). RAM của Samba và các daemon phụ của module `smb`: chưa có số [?].
+- **Samba:** 1 instance, không clustered (không dùng CTDB). Module `smb` dựng 4 container trên ceph2: `smbd` 14 MiB, `configwatch` 34 MiB, `cephfs-proxy` 41 MiB, `smbmetrics` 70 MiB → tổng ≈ **159 MiB** [đã chạy 17/11]. Có container `cephfs-proxy` (trả lời câu "Cần kiểm khi dựng" của UC1).
 - **Đĩa:** tổng cấp phát 4 × 35 = 140 GB, lớn hơn 98 GB của `/data`. Giả định `/data` trống khi dựng lab (Q10): dùng thật 50–70 GB [dự kiến] ≈ 51–71%, dưới ngưỡng 80% (khoảng 78 GB) của H2. Nếu 26 GB hiện có (`libvirt` 21 GB, `iso` 4.2 GB) vẫn còn thì có thể vượt 80%.
 - **Phương án B** (không dựng, D20; D12 đã HỦY; giữ lại để tham khảo nếu cụm A hỏng): 1 VM `ceph-aio` 9 GB (bản cũ 7 GB, cộng MDS + Samba; chờ đo), 4 vCPU, 20 GB OS + 3×10 GB OSD, bootstrap với `--single-host-defaults`, EC 2+1 `crush-failure-domain=osd`, `osd_memory_target` 1.5 GiB. Không còn VM truenas (D15) nên host 16 GB còn khoảng 7 GB. Không demo được mất hay thêm cả một host; muốn mô phỏng "thêm node" thì gắn thêm 1 đĩa 10 GB và tạo OSD thứ 4 (ĐỀ XUẤT).
 

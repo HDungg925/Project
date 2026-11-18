@@ -24,7 +24,7 @@
 | `kali-rbd` | user Ceph riêng của Kali (đầy đủ: `client.kali-rbd`) |
 | `/mnt/rbd` | thư mục trên Kali để gắn ổ RBD |
 
-Đầu phiên trên Kali: gõ `bash` rồi `set +H` (README mục 4).
+Đầu phiên trên Kali: gõ `bash` , `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4).
 
 ---
 
@@ -54,6 +54,8 @@ done; echo "Cả 4 VM đã tắt"
 - `until [ -z "$(virsh list --state-running --name | grep -xE 'ceph1|ceph2|ceph3|ceph4')" ]; do … sleep 15; done` — cứ 15 giây lấy danh sách VM đang chạy, lọc đúng 4 tên `ceph1`…`ceph4`; khi danh sách rỗng (`[ -z … ]`) nghĩa là cả 4 VM đã tắt thì dừng chờ.
 
 **BẬT** (bình thường chỉ 3 node; nếu ceph4 đã vào cụm mà chưa revert thì thêm `ceph4` vào **cả 2** danh sách `ceph1 ceph2 ceph3` dưới đây)
+
+> Vòng chờ dưới đây dùng `ssh -o BatchMode=yes` (SSH không được hỏi gì). Khóa SSH có passphrase thì phải chạy `eval "$(ssh-agent -s)"; ssh-add` trong terminal này trước (README mục 4), nếu không vòng chờ **không bao giờ dừng**.
 
 ```bash
 # @kali
@@ -215,6 +217,7 @@ ssh ceph2 "free -h; df -h /; sudo journalctl -k --no-pager | grep -iE 'out of me
 | `ceph orch ps --daemon-type smb` có dòng `running` dù `orch ls` còn `0/1` | Chỉ là số liệu cũ (cột `REFRESHED`) | Không cần làm gì; `ceph orch ls smb --refresh` rồi chờ 30 giây |
 | Service smb có nhưng daemon lỗi, `podman images` không có `samba-server` | Không kéo được image `quay.io/samba.org/samba-server…` (mất Internet, quay.io chậm) | `ssh ceph2 "curl -sI https://quay.io \| head -1"`; kéo tay: `ssh ceph2 sudo podman pull quay.io/samba.org/samba-server:ceph20-centos-amd64` và `…/samba-metrics:ceph20-centos-amd64`, rồi `ceph orch redeploy smb.nhom7-smb` |
 | Daemon `error`, có image, journal báo lỗi khi khởi động | Lỗi cấu hình hoặc tương thích (module `smb` của Tentacle còn "under active development") | Lưu 80 dòng journal; thử `ceph orch redeploy smb.nhom7-smb` (Ubuntu 22.04: sau đó **phải** chạy lại khối vá 4.2.3); vẫn lỗi → mốc kiểm F1 thất bại, xem phương án thay ở 4.2.4 |
+| `ceph orch ps ceph2`: cột `MEM USE` toàn `-`; `podman stats` trên ceph2 báo `Error: could not find any cgroup in "/proc/…/cgroup"` (exit 125) | Podman 3.4 (Ubuntu 22.04) không đọc được cgroup của container phụ Samba (dùng chung PID namespace); cephadm đo RAM bằng một lệnh `podman stats` cho cả host nên mất số của mọi daemon trên ceph2 | Chỉ ảnh hưởng số liệu hiển thị (dashboard, `ceph orch ps`), daemon vẫn chạy. Đo RAM bằng systemd: khối lệnh ở [04 – cuối 4.2.4](04-storage-services.md#424-chờ-samba-chạy-và-kiểm) hoặc 5.9 |
 | `journalctl -k` có `Out of memory` / `oom-kill` | ceph2 thiếu RAM (MON + MGR + MDS + OSD + Samba) | Tăng RAM ceph2 khi VM tắt (README mục 5.2, D11) |
 | `smbclient`: `NT_STATUS_LOGON_FAILURE` | Sai user/mật khẩu | Kiểm `smb.cred`; đổi mật khẩu: `apply` lại riêng tài nguyên `ceph.smb.usersgroups` với mật khẩu mới |
 | `put`: `NT_STATUS_ACCESS_DENIED` | Gốc subvolume không cho user Samba ghi | `ceph fs subvolume info cephfs nhom7 \| jq -r .mode` phải là `16895` (= 040777). Nếu là `16877` (755): xóa share → xóa subvolume (**mất dữ liệu trong đó**) → tạo lại `--mode=0777` → tạo lại share (lệnh dưới) |
@@ -359,6 +362,6 @@ Runbook theo đúng thiết kế CHỐT (D1–D20). Các điểm dưới đây *
 | 17 | T6, T7, T8, file AI, `application-explain.md`: tên tài nguyên `nhom2-*` | Dùng `nhom7-*`: bucket `nhom7-data`, `nhom7-ver`; user `nhom7-owner`, `nhom7-root`, `nhom7user` (SMB); cụm SMB `nhom7-smb`, share `nhom7-share`; subvolume `nhom7`; image `nhom7-disk`; service RGW `nhom7` | Nhóm là **nhóm 7**, làm **đề tài 2**. **Đã đổi 07/11** cả trong tài liệu nhóm, file AI và `application-explain.md` (ghi ở T12.2) → lệnh demo T6, T8 khớp với cụm dựng theo runbook. Muốn đổi tên nữa: tìm–thay trong toàn bộ runbook và tài liệu nhóm (README mục 5, phần "Đổi giá trị") |
 | 18 | T7.3: `echo 'export LIBVIRT_DEFAULT_URI=qemu:///system' >> ~/.zshrc` | Ghi `uri_default = "qemu:///system"` vào `~/.config/libvirt/libvirt.conf` (bước 1.0) | File cấu hình client của libvirt cho từng user: có tác dụng với mọi shell (bash lẫn zsh) và cả virt-manager, không phụ thuộc file khởi động của shell [docs libvirt] |
 | 19 | (runbook v1.1) file tham số `lab.env` + `source` | Bỏ `lab.env`: **giá trị ghi thẳng trong mọi lệnh**; đầu mỗi bước có bảng "Giá trị dùng trong bước này"; bảng tổng ở README mục 5 | Nhóm thấy đối chiếu biến ↔ giá trị khó (10/11). Đổi giá trị = tìm–thay (README mục 5) |
-| 20 | T7.14, UC1: không nhắc tới phiên bản podman | Samba của cephadm cần podman ≥ 4.1 (`--ipc=shareable`); Ubuntu 22.04 chỉ có 3.4.4 → vá `unit.run` trên ceph2 (bước 4.2.3) | Gặp thật 11/11 trên LAP-24, xác nhận bằng mã nguồn cephadm + release notes podman. **Đề xuất gotcha H13**; xem lại D13 |
+| 20 | T7.14, UC1: không nhắc tới phiên bản podman | Samba của cephadm cần podman ≥ 4.1 (`--ipc=shareable`); Ubuntu 22.04 chỉ có 3.4.4 → vá `unit.run` trên ceph2 (bước 4.2.3) | Gặp thật 11/11 trên LAP-24, xác nhận bằng mã nguồn cephadm + release notes podman. **Đề xuất gotcha H13**; xem lại D13. **17/11:** hệ quả thứ hai — `podman stats` lỗi cgroup khi có container Samba, cephadm mất số RAM của ceph2 → đo RAM bằng systemd (4.2.4, 5.9) |
 
 Sau khi nhóm chạy từng bước trên LAP-24: đổi nhãn `[dự kiến]`/`[docs]` thành `[đã chạy dd/mm]` ở T6, T7; ghi số đo RAM vào D11; ghi thời gian backfill vào T8.1.

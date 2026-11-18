@@ -32,7 +32,7 @@
 | DHCP reservation | dnsmasq luôn cấp cùng một IP cho cùng một địa chỉ MAC → IP của VM không đổi (gotcha H5). |
 | chrony | Dịch vụ đồng bộ giờ (NTP). Ceph MON báo lỗi khi giờ các node lệch > 0,05 s; S3 từ chối request lệch > 15 phút (S7). |
 
-Đầu phiên: mở terminal, gõ `bash` rồi `set +H` (README mục 4).
+Đầu phiên: mở terminal, gõ `bash` , `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4).
 
 ---
 
@@ -290,7 +290,7 @@ sudo systemctl enable --now libvirtd
 - **Không** `apt full-upgrade` trong 1–2 tuần trước demo (H7): Kali là bản rolling.
 - Nếu `libvirtd.service` không tồn tại (libvirt bản mới chạy kiểu daemon tách module): `sudo systemctl enable --now virtqemud.socket virtnetworkd.socket virtstoraged.socket`.
 
-**Đăng xuất rồi đăng nhập lại** (hoặc khởi động lại) để nhóm `libvirt`, `kvm` có hiệu lực. Sau đó mở terminal mới, gõ `bash` rồi `set +H`.
+**Đăng xuất rồi đăng nhập lại** (hoặc khởi động lại) để nhóm `libvirt`, `kvm` có hiệu lực. Sau đó mở terminal mới, gõ `bash`, `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase).
 
 **✅ Kiểm tra**
 

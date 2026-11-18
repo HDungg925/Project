@@ -47,7 +47,7 @@ gắn khóa SSH, cài gói, ghi file cấu hình. Cả 4 VM sinh ra từ cùng m
 
 Số RAM là ĐỀ XUẤT, chờ đo (D11). Ổ là qcow2 **cấp phát mỏng**: 140 GB "danh nghĩa" nhưng chỉ chiếm chỗ thật khi có dữ liệu.
 
-Đầu phiên: gõ `bash` rồi `set +H` (README mục 4).
+Đầu phiên: gõ `bash` , `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4).
 
 ---
 
@@ -407,6 +407,8 @@ Cài Ceph hỏng nặng → tắt cả 4 VM, `virsh snapshot-revert <vm> s0-os-r
 ## 2.9 Bật ceph1–ceph3 và kiểm OS
 
 ceph4 **để tắt** tới bước 06 (giữ RAM cho host — M2).
+
+> Vòng chờ dưới đây dùng `ssh -o BatchMode=yes` (SSH không được hỏi gì). Khóa SSH có passphrase thì phải chạy `eval "$(ssh-agent -s)"; ssh-add` trong terminal này trước (README mục 4), nếu không vòng chờ **không bao giờ dừng**.
 
 ```bash
 # @kali

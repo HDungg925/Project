@@ -34,6 +34,10 @@
 
 ## 6.1 Bật ceph4 và kiểm OS
 
+Đầu phiên trên Kali: gõ `bash`, `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4).
+
+> Vòng chờ dưới đây dùng `ssh -o BatchMode=yes` (SSH không được hỏi gì). Khóa SSH có passphrase thì phải chạy `eval "$(ssh-agent -s)"; ssh-add` trong terminal này trước (README mục 4), nếu không vòng chờ **không bao giờ dừng**.
+
 ```bash
 # @kali
 virsh start ceph4
@@ -145,6 +149,8 @@ virsh snapshot-list ceph4
 - `virsh snapshot-list ceph4` — xem danh sách snapshot của ceph4 để kiểm.
 
 Bật lại cụm 3 node:
+
+> Vòng chờ dưới đây dùng `ssh -o BatchMode=yes` (SSH không được hỏi gì). Khóa SSH có passphrase thì phải chạy `eval "$(ssh-agent -s)"; ssh-add` trong terminal này trước (README mục 4), nếu không vòng chờ **không bao giờ dừng**.
 
 ```bash
 # @kali
@@ -378,6 +384,8 @@ for n in ceph1 ceph2 ceph3 ceph4; do echo -n "$n: "; ssh "$n" free -h | awk '/^M
 ### Kết thúc buổi tập — quay về cụm 3 node
 
 ceph4 giờ là thành viên thật của cụm; **không** gỡ bằng cách khác (drain nằm ngoài phạm vi, D18). Quay về snapshot `truoc-demo` cho **cả 4 VM**:
+
+> Vòng chờ dưới đây dùng `ssh -o BatchMode=yes` (SSH không được hỏi gì). Khóa SSH có passphrase thì phải chạy `eval "$(ssh-agent -s)"; ssh-add` trong terminal này trước (README mục 4), nếu không vòng chờ **không bao giờ dừng**.
 
 ```bash
 # @kali

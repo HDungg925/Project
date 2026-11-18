@@ -30,7 +30,7 @@
 
 Kịch bản demo đầy đủ, thời lượng và checklist buổi báo cáo: tài liệu nhóm **T6, T8**. Bước này chỉ bảo đảm mọi UC **chạy được**.
 
-Đầu phiên trên Kali: gõ `bash` rồi `set +H` (README mục 4).
+Đầu phiên trên Kali: gõ `bash` , `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4).
 
 ---
 
@@ -695,22 +695,30 @@ Khôi phục: `ceph config rm client.rgw rgw_max_put_size` rồi `ceph orch rest
 
 ```bash
 # @ceph1 (root)
-ceph orch ps --format json | jq -r '.[] | [.hostname, .daemon_name, ((.memory_usage // 0) / 1048576 | floor | tostring) + " MiB"] | @tsv' | sort
+ceph orch ps --refresh >/dev/null; sleep 60
+ceph orch ps --format json | jq -r '.[] | [.hostname, .daemon_name, (if .memory_usage then "\(.memory_usage / 1048576 | floor) MiB" else "chưa có số liệu" end)] | @tsv' | sort
 ```
 
 **Chú thích:**
 
-- `ceph orch ps --format json | jq -r '…' | sort` — lấy danh sách mọi daemon dạng JSON, in mỗi daemon một dòng gồm máy, tên daemon, RAM đang dùng (MiB), rồi sắp xếp theo tên máy.
+- `ceph orch ps --refresh >/dev/null; sleep 60` — bắt cephadm quét lại mọi host (kể cả RAM từng container), chờ 1 phút cho xong.
+- `ceph orch ps --format json | jq -r '…' | sort` — lấy danh sách mọi daemon dạng JSON, in mỗi daemon một dòng gồm máy, tên daemon, RAM đang dùng (MiB), rồi sắp xếp theo tên máy. cephadm chưa đo được daemon nào thì in `chưa có số liệu` (không in `0 MiB` gây hiểu nhầm); khi đó chờ thêm rồi chạy lại dòng này. Riêng ceph2 trên Ubuntu 22.04 có Samba thì **luôn** là `chưa có số liệu` (lỗi `podman stats`, xem 4.2.4): lấy số của ceph2 từ khối dưới.
 
 ```bash
 # @kali
 for n in ceph1 ceph2 ceph3; do echo -n "$n: "; ssh "$n" free -h | awk '/^Mem/ {print "used", $3, "/", $2}'; done
+for n in ceph1 ceph2 ceph3; do
+  echo "===== $n"
+  ssh "$n" 'for u in $(systemctl list-units --plain --no-legend "ceph-*@*.service" | awk "{print \$1}"); do printf "%-45s %s\n" "${u#*@}" "$(systemctl show -p MemoryCurrent --value "$u" | numfmt --to=iec 2>/dev/null)"; done'
+done
 free -h
 ```
 
 **Chú thích:**
 
 - Vòng `for n in ceph1 ceph2 ceph3; do echo -n "$n: "; ssh "$n" free -h | awk …; done` — vào từng VM bằng SSH, xem RAM đã dùng / tổng RAM của VM đó.
+- `ssh … 'for u in $(systemctl list-units … "ceph-*@*.service" | awk …); do printf … "${u#*@}" "$(systemctl show -p MemoryCurrent --value "$u" | numfmt --to=iec …)"; done'` — trên từng node: liệt kê mọi dịch vụ systemd của Ceph (`ceph-<fsid>@osd.1.service`, `ceph-<fsid>-sidecar@smb.…:proxy.service`…), rồi với từng dịch vụ hỏi systemd RAM đang dùng (`MemoryCurrent`, đơn vị byte) và đổi sang dạng dễ đọc (`numfmt --to=iec`: `127M`, `1.2G`). `${u#*@}` bỏ phần `ceph-<fsid>…@` ở đầu tên cho gọn. systemd tự đếm RAM theo cgroup của từng dịch vụ nên cách này **không cần `podman stats`**.
+- RAM của Samba = cộng các dòng có `smb.nhom7-smb…` (container chính và các sidecar `:proxy`, `:smbmetrics`, `:configwatch`).
 - `free -h` — xem RAM của chính host Kali.
 
 Ghi các số vào D11 (file AI mục 3.2). Đo lại lúc backfill/recovery ở bước 06 (E11).

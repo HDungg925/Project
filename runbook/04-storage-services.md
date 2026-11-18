@@ -49,7 +49,7 @@ Lý do SMB đi trước: module `smb` của Tentacle còn "under active developm
 | Module `smb` | Module của MGR: nhận khai báo "cụm SMB + user + share", rồi nhờ cephadm chạy container Samba. Samba = **gateway** dịch SMB → CephFS. |
 | RGW | RADOS Gateway: dịch S3/HTTP → RADOS (gateway object). |
 
-Đầu phiên trên ceph1: `ssh ceph1`, rồi `sudo -i`, rồi `set +H`.
+Đầu phiên trên Kali: gõ `bash`, `set +H`, rồi `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase) (README mục 4). Đầu phiên trên ceph1: `ssh ceph1`, rồi `sudo -i`, rồi `set +H`.
 
 ---
 
@@ -332,21 +332,32 @@ md5sum smb-test.bin smb-test-back.bin      # 2 giá trị TRÙNG nhau
 
 ```bash
 # @ceph1 (root)
-ceph orch ps ceph2 --format json | jq -r '.[] | "\(.daemon_name)\t\(.memory_usage // 0 | ./1048576 | floor) MiB"'
+ceph orch ps ceph2 --refresh >/dev/null; sleep 60
+ceph orch ps ceph2 --format json | jq -r '.[] | "\(.daemon_name)\t\(if .memory_usage then "\(.memory_usage / 1048576 | floor) MiB" else "chưa có số liệu" end)"'
 ```
 
 **Chú thích:**
 
-- `ceph orch ps ceph2 --format json | jq -r '…'` — lấy danh sách daemon trên ceph2 dạng JSON, rồi in tên từng daemon kèm RAM đang dùng (đổi byte ra MiB).
+- `ceph orch ps ceph2 --refresh >/dev/null; sleep 60` — bắt cephadm quét lại ceph2 (kể cả RAM từng container), chờ 1 phút cho xong.
+- `ceph orch ps ceph2 --format json | jq -r '…'` — lấy danh sách daemon trên ceph2 dạng JSON, in tên từng daemon kèm RAM đang dùng (đổi byte ra MiB). cephadm chưa đo được thì in `chưa có số liệu` (không in `0 MiB` gây hiểu nhầm).
+
+<!-- -->
+
+- **Ubuntu 22.04 (podman 3.4) + Samba: ceph2 luôn ra `chưa có số liệu`.** cephadm đo RAM bằng **một** lệnh `podman stats` cho cả host; trên ceph2 lệnh này lỗi `could not find any cgroup in "/proc/…/cgroup"` (podman 3.4 không xử lý được container phụ của Samba dùng chung PID namespace), nên mất số của mọi daemon trên ceph2 (cột `MEM USE` của `ceph orch ps` là `-`). Chỉ mất số liệu hiển thị, các daemon vẫn chạy bình thường. Đo bằng systemd ở khối dưới. [đã gặp trên LAP-24 17/11; mã nguồn `cephadmlib/container_engines.py`]
 
 ```bash
 # @kali
 ssh ceph2 free -h
+ssh ceph2 'for u in $(systemctl list-units --plain --no-legend "ceph-*@*.service" | awk "{print \$1}"); do printf "%-45s %s\n" "${u#*@}" "$(systemctl show -p MemoryCurrent --value "$u" | numfmt --to=iec 2>/dev/null)"; done'
 ```
 
 **Chú thích:**
 
-- `ssh ceph2 free -h` — xem RAM của cả VM ceph2.
+- `ssh ceph2 free -h` — xem RAM của cả VM ceph2 (cột `available` là phần còn dùng được).
+- `ssh … 'for u in $(systemctl list-units … "ceph-*@*.service" | awk …); do printf … "${u#*@}" "$(systemctl show -p MemoryCurrent --value "$u" | numfmt --to=iec …)"; done'` — trên node: liệt kê mọi dịch vụ systemd của Ceph (`ceph-<fsid>@osd.1.service`, `ceph-<fsid>-sidecar@smb.…:proxy.service`…), rồi với từng dịch vụ hỏi systemd RAM đang dùng (`MemoryCurrent`, đơn vị byte) và đổi sang dạng dễ đọc (`numfmt --to=iec`: `127M`, `1.2G`). `${u#*@}` bỏ phần `ceph-<fsid>…@` ở đầu tên cho gọn. systemd tự đếm RAM theo cgroup của từng dịch vụ nên cách này **không cần `podman stats`**.
+- RAM của Samba = cộng các dòng có `smb.nhom7-smb…` (container chính và các sidecar `:proxy`, `:smbmetrics`, `:configwatch`).
+
+Số đo lúc này là lúc **rảnh**; số dùng cho D11 là số đo ở 5.9 sau khi chạy đủ UC1–UC6.
 
 ---
 

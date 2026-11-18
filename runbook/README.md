@@ -115,24 +115,27 @@ Sơ đồ đầy đủ 5 loại kiến trúc: thư mục [`../NT132-P2-kien-truc
    - `# @ceph1 (root)` — đã `ssh ceph1` rồi `sudo -i`.
    - `# @cephN` — trên node khác, user `labadmin`.
    - **Ngay dưới mỗi khối lệnh có phần "Chú thích:"** giải thích từng lệnh bằng lời đơn giản: lệnh đó làm gì, các tùy chọn quan trọng nghĩa là gì. Đọc chú thích **trước khi** chạy. Dòng trong khối lệnh bắt đầu bằng `#` là ghi chú, không chạy.
-2. **Mở terminal mới trên Kali là gõ ngay 2 lệnh này** (trên ceph1: `sudo -i` rồi `set +H`):
+2. **Mở terminal mới trên Kali là gõ ngay 3 lệnh này** (trên ceph1: `sudo -i` rồi `set +H`):
    ```bash
    # @kali — đầu MỖI cửa sổ / tab terminal
    bash                                   # chuyển sang bash (Kali mặc định là zsh)
    set +H                                 # tắt tính năng biến dấu ! thành "lệnh cũ"
+   eval "$(ssh-agent -s)"; ssh-add        # chỉ cần nếu khóa SSH có passphrase: gõ passphrase 1 lần cho cả terminal
    ```
 
    **Chú thích:**
 
    - `bash` — mở chương trình bash ngay trong cửa sổ terminal đang dùng; từ đây các lệnh bạn gõ do bash đọc và chạy (gõ `exit` để quay về zsh).
    - `set +H` — tắt tính năng "history expansion" của bash, để dấu `!` trong lệnh được giữ nguyên, không bị đổi thành lệnh cũ.
+   - `eval "$(ssh-agent -s)"` — chạy *ssh-agent*, chương trình giữ khóa SSH đã mở khóa trong RAM, và ghi địa chỉ của nó vào terminal này (in ra `Agent pid …`). `ssh-add` — nạp khóa `~/.ssh/id_ed25519` vào agent; khóa có passphrase thì hỏi passphrase **một lần**, từ đó mọi lệnh `ssh` trong terminal này không hỏi nữa.
 
    | Lệnh | Làm gì (nói đơn giản) | Bỏ qua thì chuyện gì xảy ra |
    |---|---|---|
    | `bash` | *Shell* là chương trình đọc lệnh bạn gõ rồi chạy nó. Kali mặc định dùng shell **zsh**, các VM Ubuntu dùng **bash**; hai shell hiểu một số câu lệnh **khác nhau**. Runbook viết theo bash để một cách viết chạy được ở cả Kali lẫn VM. | Một số lệnh có thể lỗi trong zsh: dòng ghi chú `# …` khi dán vào zsh có thể báo `command not found: #` (nếu zsh không bật `interactivecomments`); mẫu như `/data/iso/*.iso` không khớp file nào thì zsh báo `no matches found` và **không chạy** cả lệnh (bash thì vẫn chạy). |
+   | `eval "$(ssh-agent -s)"; ssh-add` | Khóa SSH có passphrase thì mỗi lần `ssh` lại hỏi passphrase. Agent giữ khóa đã mở để `ssh` dùng lại. Khóa do bước 1.7 tạo **không** có passphrase: `ssh-add` nạp ngay, không hỏi (chạy cũng không sao). Trước bước 1.7 chưa có khóa thì `ssh-add` không nạp được gì: bỏ qua. | Mỗi lệnh `ssh` hỏi passphrase; tệ hơn, các vòng chờ dùng `ssh -o BatchMode=yes` (2.9, 6.1, khối BẬT ở 07) **chờ mãi**, vì `BatchMode=yes` cấm SSH hỏi passphrase nên SSH luôn thất bại. |
    | `set +H` | bash có tính năng *history expansion*: dấu `!` trong lệnh được hiểu là "lấy lại lệnh cũ" (`!!` = lệnh vừa chạy, `!123` = lệnh số 123 trong lịch sử). `set +H` tắt tính năng này cho terminal hiện tại. | Lệnh có dấu `!` (mật khẩu, chuỗi `#!`, câu "Xong!") bị hiểu sai: `echo "Mat khau la Abc!123"` → `bash: !123: event not found`, lệnh **không chạy**. |
 
-   - Cả 2 lệnh **chỉ có tác dụng trong cửa sổ terminal đang mở**. Mở tab mới, đăng nhập lại, hoặc gõ `exit` (thoát bash về zsh) là mất → gõ lại.
+   - Cả 3 lệnh **chỉ có tác dụng trong cửa sổ terminal đang mở**. Mở tab mới, đăng nhập lại, hoặc gõ `exit` (thoát bash về zsh) là mất → gõ lại.
    - Biết mình đang ở shell nào: `ps -p $$ -o comm=` → `bash` hay `zsh`.
    - Có thể đổi hẳn shell mặc định của Kali sang bash (`chsh -s /bin/bash`, đăng nhập lại), nhưng runbook chọn cách gõ `bash` mỗi lần để không thay đổi cấu hình máy.
 3. **Kiểm tra sau mỗi công đoạn:** khối **✅ Kiểm tra** ghi lệnh và **kết quả mong đợi**. Chưa đạt thì **không** sang bước sau; xem [07 – Xử lý sự cố](07-operations-troubleshooting.md#3-xử-lý-sự-cố).

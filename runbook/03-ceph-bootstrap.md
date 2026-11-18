@@ -59,7 +59,7 @@ cd /root
 - `set +H` — tắt tính năng biến dấu `!` thành lệnh cũ (như trên Kali).
 - `cd /root` — đi vào thư mục home của root.
 
-Từ đây tới hết bước 03, mọi khối `# @ceph1 (root)` chạy trong shell root này (dấu nhắc `root@ceph1:~#`). **Riêng các khối `# @kali` (3.5, đầu 3.7) chạy ở một terminal Kali khác** (dấu nhắc kiểu `dungx@kali:~$`): mở thêm một cửa sổ/tab terminal trên Kali, gõ `bash` rồi `set +H`, và giữ nguyên terminal root của ceph1 để quay lại.
+Từ đây tới hết bước 03, mọi khối `# @ceph1 (root)` chạy trong shell root này (dấu nhắc `root@ceph1:~#`). **Riêng các khối `# @kali` (3.5, đầu 3.7) chạy ở một terminal Kali khác** (dấu nhắc kiểu `dungx@kali:~$`): mở thêm một cửa sổ/tab terminal trên Kali, gõ `bash`, `set +H`, `eval "$(ssh-agent -s)"; ssh-add` (nếu khóa SSH có passphrase), và giữ nguyên terminal root của ceph1 để quay lại.
 
 ---
 
@@ -388,7 +388,7 @@ ceph -s                                        # HEALTH_OK; 3 osds: 3 up, 3 in; 
 
 **Điều kiện:** chỉ chụp khi **cả 4 VM đã tắt**, và chụp cho **cả 4 VM** cùng tên (gotcha H3). Vì vậy rất hợp để làm vào cuối buổi, ngay trước khi nghỉ.
 
-1. Tắt cụm: chạy khối **TẮT** ở [07 – mục 1](07-operations-troubleshooting.md#1-tắt--bật-cụm-mỗi-buổi-làm-việc) **trên Kali** (thoát shell của ceph1 bằng `exit` 2 lần, hoặc mở terminal Kali khác; nhớ `bash`, `set +H`). Đợi tới khi in `Cả 4 VM đã tắt`.
+1. Tắt cụm: chạy khối **TẮT** ở [07 – mục 1](07-operations-troubleshooting.md#1-tắt--bật-cụm-mỗi-buổi-làm-việc) **trên Kali** (thoát shell của ceph1 bằng `exit` 2 lần, hoặc mở terminal Kali khác; nhớ `bash`, `set +H`, `ssh-add` nếu khóa có passphrase). Đợi tới khi in `Cả 4 VM đã tắt`.
 2. Chụp snapshot:
 
 ```bash

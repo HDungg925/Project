@@ -1,0 +1,17 @@
+# Video demo (nặng, giữ trên máy demo)
+video_demo/
+
+# Tài liệu tham khảo không thuộc đồ án (vd slide môn An toàn mạng)
+ref/
+
+# Bí mật: file mật khẩu SMB (runbook 05). Không bao giờ đưa vào git.
+smb.cred
+
+# File tạm của Office khi đang mở .docx/.pptx
+~$*
+
+# Workspace VS Code (chứa đường dẫn riêng trên từng máy)
+*.code-workspace
+
+# Cấu hình Claude Code riêng của từng máy (skill trong .claude/skills/ vẫn đưa vào git)
+.claude/settings.local.json

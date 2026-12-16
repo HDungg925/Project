@@ -6,6 +6,8 @@
 > 6 use case và chạy **nghiệm thu** từng UC bằng đúng các lệnh demo (`UCx-Dn`) của tài liệu nhóm T6. UC5 phần thêm node
 > và node chết tập ở bước 06. **Chạy ở:** Kali (chủ yếu) và ceph1. **Thời gian:** 60–90 phút.
 
+> **Muốn hiểu vì sao chạy từng lệnh?** Giải thích 6 use case cho người mới (thuật ngữ, lý do từng lệnh, dashboard, câu hỏi thường gặp): [docs/giai-thich-uc.md](../docs/giai-thich-uc.md).
+
 **Giá trị dùng trong bước này** — đã ghi thẳng trong các lệnh bên dưới. Bảng tổng và cách đổi giá trị: [README mục 5](README.md#5-giá-trị-của-lab-ghi-thẳng-trong-lệnh).
 
 | Giá trị | Ý nghĩa |

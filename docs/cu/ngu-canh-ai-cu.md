@@ -1,8 +1,10 @@
 # NT132 · Project 2 (Ceph: block · file · object) · FILE NGỮ CẢNH CHO AI
 
+> **TÀI LIỆU CŨ (chuyển vào `docs/cu/` ngày 16/12/2026).** Đã thay bằng `CLAUDE.md` + `.claude/skills/`. Chỉ đọc để tham khảo; mục 4 (trạng thái) đã lỗi thời. Sẽ xóa sau khi Phiên B/E rút xong mục 5 và 6.
+
 > **v3.2 · 18/11/2026** (v3.2: điền số đo RAM lần 1 vào D11 và mục 3.2; v3.1: đổi tên B1, sửa mốc MinIO; v3.0 cập nhật theo D15–D20: bỏ TrueNAS, chỉ dùng Ceph cho cả block, file, object; bản trước: v2.1 · 21/10/2026). Dán file này ở đầu mỗi phiên AI mới, kèm một câu:
 > "Người đang chat: <tên>, dùng máy <LAP-24 / LAP-16A / LAP-16B>. Hôm nay cần: …"
-> Chi tiết (đặc tả UC, runbook, kiến trúc, nhật ký): `NT132-P2-TaiLieuNhom.md`. Chỉ dán phần cần cho phiên đó.
+> Chi tiết (đặc tả UC, runbook, kiến trúc, nhật ký): `docs/tai-lieu-nhom.md`. Chỉ dán phần cần cho phiên đó.
 > **Nhãn trạng thái:** CHỐT (nhóm đã quyết) · ĐỀ XUẤT (có phương án, chờ nhóm duyệt) · CHƯA CHỐT (chưa có câu trả lời; không tự điền).
 > **Nhãn độ tin cậy của lệnh/dữ kiện:** [đã chạy dd/mm] · [docs] (tài liệu chính thức) · [dự kiến] (chưa chạy) · [?] (chưa kiểm chứng).
 
@@ -148,7 +150,7 @@ Không có server, không có cloud. LAP-24 đã kiểm 04/11; LAP-16A, LAP-16B 
 - **Số PG (E8, sửa 04/11):** khoảng 11–12 pool (RGW khoảng 7, CephFS 2, `rbd`, `.mgr`, có thể thêm pool của module `smb` [?]). Tentacle bật autoscaler mặc định; pool tạo không ghi `pg_num` bắt đầu với 1 PG [docs] → không còn nguy cơ vượt giới hạn 250 PG/OSD như ước tính cũ. Ngược lại, 3 pool chứa dữ liệu đặt `pg_num` cố định và tắt autoscaler (EC của RGW 32, `cephfs.cephfs.data` 16, `rbd` 8; nhóm đồng ý 04/11): để UC5 thấy rõ backfill sang ceph4 và để số PG không tự đổi giữa buổi demo. Ước tính khoảng 65 PG mỗi OSD khi có 3 OSD [dự kiến].
 - Bucket `nas-backup` (user `truenas-sync`) đã bỏ cùng UC1 cũ (D15). Các tên user / bucket / share / image: xem T6, có thể đổi.
 
-### 3.6 Kiến trúc: 5 sơ đồ (sơ đồ + giải thích ở tài liệu nhóm T5; mã Mermaid, ảnh, file giải thích ở thư mục `NT132-P2-kien-truc/`)
+### 3.6 Kiến trúc: 5 sơ đồ (sơ đồ + giải thích ở tài liệu nhóm T5; mã Mermaid, ảnh, file giải thích ở thư mục `docs/kien-truc/`)
 
 | Loại (slide) | Sơ đồ | Trả lời câu hỏi | Trạng thái |
 |---|---|---|---|
@@ -331,7 +333,7 @@ Tiền tố mã: F = file (CephFS, MDS, SMB) · S = S3 client · R = RGW · E = 
 
 ---
 
-## 8. Tài liệu nhóm chứa gì (`NT132-P2-TaiLieuNhom.md`)
+## 8. Tài liệu nhóm chứa gì (`docs/tai-lieu-nhom.md`)
 
-T1 Ngữ cảnh, Scope, Objectives, Benefits (bản nháp) · T2 Business capabilities & bảng truy vết · T3 Khung 17 slide · T4 Bối cảnh môn & đề gốc · T5 Kiến trúc (5 sơ đồ Mermaid + cách đọc; 5 file giải thích nằm ở `NT132-P2-kien-truc/`) · T6 Đặc tả UC1–UC6 · T7 Runbook dựng lab · T8 Kịch bản demo & đánh giá thời lượng · T9 Câu hỏi vấn đáp · T10 Nhóm, phân công, hạng ưu tiên, lộ trình · T11 Rủi ro · T12 Nhật ký · T13 Tham khảo.
+T1 Ngữ cảnh, Scope, Objectives, Benefits (bản nháp) · T2 Business capabilities & bảng truy vết · T3 Khung 17 slide · T4 Bối cảnh môn & đề gốc · T5 Kiến trúc (5 sơ đồ Mermaid + cách đọc; 5 file giải thích nằm ở `docs/kien-truc/`) · T6 Đặc tả UC1–UC6 · T7 Runbook dựng lab · T8 Kịch bản demo & đánh giá thời lượng · T9 Câu hỏi vấn đáp · T10 Nhóm, phân công, hạng ưu tiên, lộ trình · T11 Rủi ro · T12 Nhật ký · T13 Tham khảo.
 Làm UC nào thì dán thêm mục T6 của UC đó; đang dựng lab thì dán thêm T7.

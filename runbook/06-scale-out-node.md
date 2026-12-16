@@ -7,6 +7,8 @@
 > (3) tập UC5 đúng thứ tự CHỐT 04/11: **thêm ceph4 → backfill xong → ceph3 chết → vẫn đọc/ghi → bật lại → recovery**, đo thời gian backfill
 > để chọn live hay video (T8.1, ngưỡng 90 giây). **Chạy ở:** Kali, ceph1, ceph4. **Thời gian:** 45–60 phút.
 
+> **Muốn hiểu vì sao chạy từng lệnh?** Giải thích 6 use case cho người mới (thuật ngữ, lý do từng lệnh, dashboard, câu hỏi thường gặp): [docs/giai-thich-uc.md](../docs/giai-thich-uc.md).
+
 **Giá trị dùng trong bước này** — đã ghi thẳng trong các lệnh bên dưới. Bảng tổng và cách đổi giá trị: [README mục 5](README.md#5-giá-trị-của-lab-ghi-thẳng-trong-lệnh).
 
 | Giá trị | Ý nghĩa |

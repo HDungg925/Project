@@ -32,7 +32,7 @@
 
 ## 1. Phạm vi và những gì runbook này KHÔNG làm
 
-**Làm:** một cụm Ceph duy nhất phục vụ cả 3 kiểu lưu trữ (unified storage), đúng thiết kế đã CHỐT của nhóm (D15–D20, file `NT132-P2-AI.md`):
+**Làm:** một cụm Ceph duy nhất phục vụ cả 3 kiểu lưu trữ (unified storage), đúng thiết kế đã CHỐT của nhóm (D15–D20, file `docs/cu/ngu-canh-ai-cu.md`):
 
 | Kiểu | Thành phần Ceph | "Gateway" (dịch giao thức) | Client trên Kali | Use case |
 |---|---|---|---|---|
@@ -84,7 +84,7 @@
 | `rbd` | replicated ×3, autoscaler **off** | 8 | Image `nhom7-disk` (UC2) |
 | `.mgr`, `.smb` (nếu module tạo) | replicated ×3 | tự động | Nội bộ |
 
-Sơ đồ đầy đủ 5 loại kiến trúc: thư mục [`../NT132-P2-kien-truc/`](../NT132-P2-kien-truc/).
+Sơ đồ đầy đủ 5 loại kiến trúc: thư mục [`docs/kien-truc/`](../docs/kien-truc/).
 
 ---
 
@@ -141,7 +141,7 @@ Sơ đồ đầy đủ 5 loại kiến trúc: thư mục [`../NT132-P2-kien-truc
 3. **Kiểm tra sau mỗi công đoạn:** khối **✅ Kiểm tra** ghi lệnh và **kết quả mong đợi**. Chưa đạt thì **không** sang bước sau; xem [07 – Xử lý sự cố](07-operations-troubleshooting.md#3-xử-lý-sự-cố).
 4. **Bí mật không bao giờ nằm trong lệnh, tài liệu hay lịch sử shell.** Mật khẩu được hỏi bằng `read -rs`; key S3 đi thẳng từ `radosgw-admin` vào `~/.aws/credentials` mà không in ra màn hình. Không dán keyring, key, mật khẩu vào chat AI.
 5. **Idempotent khi có thể:** chạy lại một khối lệnh không làm hỏng trạng thái: hoặc lệnh có kiểm "đã có chưa" trước khi tạo, hoặc lệnh tự báo lỗi kiểu "đã tồn tại" mà không thay đổi gì (phần Chú thích ghi rõ lỗi nào bỏ qua được).
-6. Mã tham chiếu `Dx`, `Qx`, gotcha `F/S/R/E/H/M/K/N…`, `UCx-Pn/Dn` khớp với `NT132-P2-AI.md` và `NT132-P2-TaiLieuNhom.md`.
+6. Mã tham chiếu `Dx`, `Qx`, gotcha `F/S/R/E/H/M/K/N…`, `UCx-Pn/Dn` khớp với `docs/cu/ngu-canh-ai-cu.md` và `docs/tai-lieu-nhom.md`.
 
 ---
 

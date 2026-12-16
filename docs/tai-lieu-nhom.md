@@ -1,6 +1,6 @@
 # NT132 · Project 2 (Ceph: block · file · object) · TÀI LIỆU NHÓM
 
-> **v3.1 · 04/11/2026** (v3.1: đổi tên B1, sửa mốc MinIO; v3.0 cập nhật theo D15–D20: bỏ TrueNAS, chỉ dùng Ceph cho cả block, file, object; bản trước: v2.1 · 21/10/2026, thêm 5 sơ đồ kiến trúc vào T5). Tài liệu đầy đủ của nhóm. File ngắn để dán vào AI: `NT132-P2-AI.md`.
+> **v3.1 · 04/11/2026** (v3.1: đổi tên B1, sửa mốc MinIO; v3.0 cập nhật theo D15–D20: bỏ TrueNAS, chỉ dùng Ceph cho cả block, file, object; bản trước: v2.1 · 21/10/2026, thêm 5 sơ đồ kiến trúc vào T5). Tài liệu đầy đủ của nhóm. File ngắn để dán vào AI: `docs/cu/ngu-canh-ai-cu.md`.
 > File này viết lại từ "file ngữ cảnh v1.1" (18/10). Nó **chưa** được đối chiếu với `project2-ceph-nt132.md`; khi gộp, giữ một bản duy nhất cho mỗi nội dung.
 
 ---
@@ -175,7 +175,7 @@ Mã bước (UC1-D1…) là **ĐỀ XUẤT 04/11**; T6 khi viết lại phải d
 ### T4.1 Môn học
 
 - **NT132 – Quản trị mạng và hệ thống (System and Network Administration)**, Trường ĐH Công nghệ Thông tin (UIT). Giảng viên: ThS. Duy Nguyễn (duyn@uit.edu.vn).
-- Thầy chỉ cung cấp slide buổi đầu (ghi ngày "25.01.02") và ghi chú hướng dẫn thuyết trình (`format-ghichu.md`); **không có file đặc tả riêng** cho Project 2, chưa có rubric chính thức.
+- Thầy chỉ cung cấp slide buổi đầu (ghi ngày "25.01.02") và ghi chú hướng dẫn thuyết trình (`docs/huong-dan-thuyet-trinh.md`); **không có file đặc tả riêng** cho Project 2, chưa có rubric chính thức.
 - **Mục tiêu môn:** (1) Switching, Routing, ACL, NAT; (2) môi trường Windows: User, Policy, Storage, Backup; (3) dịch vụ mới: Cloud Networking, Cloud Server & Storage, Container; (4) học qua bài tập.
 - **Các chương:** 1 IPv4 · 2 Router & Routing Protocols · 3 RIPv1, RIPv2, OSPF · 4 Switching & VLAN · 5 ACL & NAT · 6 DNS & DHCP · 7 Domain Controller · **8 RAID & File System** · 9 Group Policy · **10 Backup & Recovery Sites** · 11 Cloud Networking · **12 Cloud Server & Storage** · **13 Container & Kubernetes** · 14 Report 1 · 15 Report 2.
 - **Các lab:** 1 VLSM & Static Routing · 2 VLAN & Dynamic Routing · 3 NAT & ACL · 4 Linux Services (Ubuntu, Apache, MySQL, LEMP) · 5 Windows Services (Domain Controller, Group Policy, File System) · 6 Container & Kubernetes.
@@ -238,18 +238,18 @@ Ref - Link MinIO
 
 ## T5. Kiến trúc: 5 sơ đồ (VẼ LẠI 04/11 theo D15–D18)
 
-> 4 loại đầu theo ghi chú của thầy (slide 6–9). Deployment là slide 10 (thầy xác nhận bắt buộc 20/10, Q3 CHỐT). Bản 21/10 vẽ cho thiết kế cũ (TrueNAS + Ceph); bản này vẽ lại cho **một cụm Ceph** (D15), 6 UC (D16), thêm ceph4 (D18). File nằm trong thư mục `NT132-P2-kien-truc/`.
+> 4 loại đầu theo ghi chú của thầy (slide 6–9). Deployment là slide 10 (thầy xác nhận bắt buộc 20/10, Q3 CHỐT). Bản 21/10 vẽ cho thiết kế cũ (TrueNAS + Ceph); bản này vẽ lại cho **một cụm Ceph** (D15), 6 UC (D16), thêm ceph4 (D18). File nằm trong thư mục `docs/kien-truc/`.
 > Mỗi mục dưới đây gồm: câu hỏi sơ đồ trả lời, sơ đồ (hiển thị trực tiếp trong Markdown), cách đọc, điểm chính, việc còn phải kiểm. **Lời nói mẫu, 3 câu hỏi vấn đáp và danh sách "Không được nói" của từng sơ đồ** nằm trong file giải thích tương ứng (bảng T5.0), không chép lại ở đây.
 
 ### T5.0 Tệp, quy ước chung, cách xem sơ đồ
 
 | Slide | Loại | Mã Mermaid (nguồn) | Ảnh xem trước | Giải thích đầy đủ |
 |---|---|---|---|---|
-| 6 | Business | [slide06-business.mmd](NT132-P2-kien-truc/slide06-business.mmd) | [PNG](NT132-P2-kien-truc/slide06-business-preview.png) | [bussiness-explain.md](NT132-P2-kien-truc/bussiness-explain.md) |
-| 7 | Application | [slide07-application.mmd](NT132-P2-kien-truc/slide07-application.mmd) | [PNG](NT132-P2-kien-truc/slide07-application-preview.png) | [application-explain.md](NT132-P2-kien-truc/application-explain.md) |
-| 8 | Integration | [slide08-integration.mmd](NT132-P2-kien-truc/slide08-integration.mmd) | [PNG](NT132-P2-kien-truc/slide08-integration-preview.png) | [intergration-explain.md](NT132-P2-kien-truc/intergration-explain.md) |
-| 9 | Infrastructure | [slide09-infrastructure.mmd](NT132-P2-kien-truc/slide09-infrastructure.mmd) | [PNG](NT132-P2-kien-truc/slide09-infrastructure-preview.png) | [infragstructure-explain.md](NT132-P2-kien-truc/infragstructure-explain.md) |
-| 10 | Deployment | [slide10-deployment.mmd](NT132-P2-kien-truc/slide10-deployment.mmd) | [PNG](NT132-P2-kien-truc/slide10-deployment-preview.png) | [deployment-explain.md](NT132-P2-kien-truc/deployment-explain.md) |
+| 6 | Business | [slide06-business.mmd](kien-truc/slide06-business.mmd) | [PNG](kien-truc/slide06-business-preview.png) | [business-explain.md](kien-truc/business-explain.md) |
+| 7 | Application | [slide07-application.mmd](kien-truc/slide07-application.mmd) | [PNG](kien-truc/slide07-application-preview.png) | [application-explain.md](kien-truc/application-explain.md) |
+| 8 | Integration | [slide08-integration.mmd](kien-truc/slide08-integration.mmd) | [PNG](kien-truc/slide08-integration-preview.png) | [integration-explain.md](kien-truc/integration-explain.md) |
+| 9 | Infrastructure | [slide09-infrastructure.mmd](kien-truc/slide09-infrastructure.mmd) | [PNG](kien-truc/slide09-infrastructure-preview.png) | [infrastructure-explain.md](kien-truc/infrastructure-explain.md) |
+| 10 | Deployment | [slide10-deployment.mmd](kien-truc/slide10-deployment.mmd) | [PNG](kien-truc/slide10-deployment-preview.png) | [deployment-explain.md](kien-truc/deployment-explain.md) |
 
 - **Nguồn của sơ đồ (ĐỀ XUẤT):** file `.mmd` là bản gốc. Khối `mermaid` trong T5 là bản chép nguyên văn để xem ngay trong tài liệu. Khi sửa sơ đồ: sửa `.mmd` → chép đè vào khối tương ứng ở T5 → xuất lại PNG cho slide.
 - **Đã kiểm hiển thị [đã chạy 04/11 trong phiên AI; chưa chạy lại trên LAP-24]:** vẽ cả 5 file `.mmd` bằng **hai bản**: mermaid-cli 11.4.2 (thực chất chạy Mermaid 11.17.2) và mermaid-cli 12.2.0 (Mermaid 12.3.0), Chromium headless. Hai bản cho cùng bố cục. Ảnh xem trước xuất bằng bản 11, độ rộng 2000 px. Máy vẽ không có font Arial nên chữ trên ảnh là font thay thế; trên LAP-24 chữ có thể rộng hơn một chút.
@@ -1673,10 +1673,10 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 30 | Rate limit tính trên toàn cụm hay từng RGW? | Từng RGW instance |
 | 31 | Infrastructure khác Deployment ở đâu? | Máy và mạng, so với phần mềm nào chạy trên máy nào |
 | 32 | (Sửa 04/11) Một lần ghi file qua SMB đi qua những đâu? | T5.3, luồng 1: smbclient → Samba (ceph2) → MDS tạo mục (metadata) → Samba ghi dữ liệu thẳng tới OSD chính → 2 bản sao còn lại |
-| 33 | (Sửa 04/11) Capability khác use case thế nào? | Capability là năng lực lâu dài, không gắn công nghệ; use case là một kịch bản dùng các năng lực đó (UC5 dùng CAP5 bảo vệ dữ liệu và CAP6 mở rộng). Xem `bussiness-explain.md` |
+| 33 | (Sửa 04/11) Capability khác use case thế nào? | Capability là năng lực lâu dài, không gắn công nghệ; use case là một kịch bản dùng các năng lực đó (UC5 dùng CAP5 bảo vệ dữ liệu và CAP6 mở rộng). Xem `business-explain.md` |
 | 34 | Đã chạy trong VM sao còn container? | VM mô phỏng máy chủ để có nhiều "host"; container là cách cephadm đóng gói Ceph cho đồng nhất phiên bản. Triển khai thật bỏ tầng VM, vẫn giữ container. Xem `deployment-explain.md` |
-| 35 | Mạng NAT thì máy khác trong lớp có vào được S3/SMB không? | Mặc định không, nếu không chuyển port [cần kiểm bằng `nmap` từ máy khác]; nhưng mọi tiến trình trên host đều với tới được. Xem `infragstructure-explain.md` |
-| 36 | Khi tắt ceph3, client có bị gián đoạn không? | Có thể chờ ngắn trong khoảng 20–30 s trước khi OSD bị đánh dấu down; sau đó chạy tiếp ở trạng thái degraded. Con số thật phải đo (E5). Xem `intergration-explain.md` |
+| 35 | Mạng NAT thì máy khác trong lớp có vào được S3/SMB không? | Mặc định không, nếu không chuyển port [cần kiểm bằng `nmap` từ máy khác]; nhưng mọi tiến trình trên host đều với tới được. Xem `infrastructure-explain.md` |
+| 36 | Khi tắt ceph3, client có bị gián đoạn không? | Có thể chờ ngắn trong khoảng 20–30 s trước khi OSD bị đánh dấu down; sau đó chạy tiếp ở trạng thái degraded. Con số thật phải đo (E5). Xem `integration-explain.md` |
 | 37 | ceph CLI / radosgw-admin có bị bucket policy chặn không? | Không: đi thẳng librados, không qua S3/SigV4; chỉ chạy được trên máy có keyring admin. Xem `application-explain.md` |
 | 38 | MDS làm gì? Vì sao dữ liệu file không đi qua MDS? | MDS giữ "mục lục" của CephFS (tên file, thư mục, quyền). Samba (qua libcephfs) hỏi MDS rồi ghi dữ liệu thẳng vào OSD → MDS không thành nút cổ chai về băng thông (T5.3 luồng 1) |
 | 39 | Vì sao chạy 2 MDS? | 1 active + 1 standby: active chết thì standby lên thay. Thiếu standby thì cụm cảnh báo `MDS_INSUFFICIENT_STANDBY`, không lên HEALTH_OK (F3) |
@@ -1694,7 +1694,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 51 | Dashboard có thay được CLI không? | Dashboard (module của MGR) xem trạng thái và làm được một số thao tác. Nhóm cài bằng CLI để chép lại, chạy lại, đối chiếu docs và có bằng chứng; module `smb`, rate limit, IAM Accounts không có trong danh sách tính năng dashboard [docs]. Không cài monitoring stack nên không có biểu đồ hiệu năng (D19) |
 | 52 | Cài trên Kali (bản rolling) có rủi ro gì? | Cập nhật có thể làm hỏng libvirt/QEMU nên không `apt full-upgrade` sát ngày demo (H7). Ngược lại, Kali mới nên kernel 7.1 và `ceph-common` 20.2.4 đủ cho key `aes256k` (K4) |
 
-> Mỗi file giải thích trong `NT132-P2-kien-truc/` có thêm 3 câu hỏi vấn đáp và danh sách "Không được nói" cho từng sơ đồ; các câu 33–37 ở trên chỉ là phần chọn lọc.
+> Mỗi file giải thích trong `docs/kien-truc/` có thêm 3 câu hỏi vấn đáp và danh sách "Không được nói" cho từng sơ đồ; các câu 33–37 ở trên chỉ là phần chọn lọc.
 
 ---
 
@@ -1831,7 +1831,7 @@ Kinh nghiệm: chưa ai dùng Ceph, S3, Samba. Ai cũng phải giải thích đ�
 | 13/10/2026 | Cả nhóm | Thầy trả lời | 2 GB/VM chỉ là gợi ý; chấm bằng demo trực tiếp | Chuẩn bị máy, dựng lab |
 | 18/10/2026 | Chủ LAP-24 | Nâng RAM lên 24 GB; tạo phân vùng `/data` 100 GB | Xong | Kiểm ext4 + fstab; cài KVM |
 | 20/10/2026 | Chủ LAP-24 | Ghi chú hướng dẫn thuyết trình của thầy; viết lại file ngữ cảnh thành 2 file | File AI v2.0, tài liệu nhóm v2.0 | Nhóm duyệt T1, T10.3; hỏi thầy Q1–Q3 |
-| 21/10/2026 | Cả nhóm | Vẽ 5 sơ đồ kiến trúc (Mermaid + ảnh xem trước) và viết file giải thích cho từng sơ đồ | Thư mục `NT132-P2-kien-truc/` | Dựng slide 6–10 |
+| 21/10/2026 | Cả nhóm | Vẽ 5 sơ đồ kiến trúc (Mermaid + ảnh xem trước) và viết file giải thích cho từng sơ đồ | Thư mục `docs/kien-truc/` | Dựng slide 6–10 |
 | 21/10/2026 | Dũng (LAP-24) | Đưa 5 sơ đồ vào T5 (hiển thị trực tiếp trong Markdown); cập nhật T3, T5.6, T7.9, T9, T10, T11; file AI v2.1 | Mermaid v11 vẽ được cả 5 sơ đồ, không phải sửa code | Cài extension Mermaid cho VS Code; kiểm Q4 (`lscpu`) |
 | 28/10/2026 | Dũng | Hỏi riêng thầy về TrueNAS | Thầy: chỉ cần Ceph, không cần TrueNAS (D15); góp ý phần demo | Cập nhật tài liệu theo thiết kế mới |
 | 03/11–04/11/2026 | Phan Hoàng Dũng (LAP-24), cùng trợ lý AI | Cập nhật 2 file lên v3.0 theo D15–D20 (chia 9 task, duyệt từng task); vẽ lại 5 sơ đồ, kiểm trên Mermaid 11 và 12; viết lại 5 file giải thích | File AI v3.0, tài liệu nhóm v3.0 | Dọn `/data`, dựng cụm A (T10.4) |

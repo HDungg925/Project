@@ -1,4 +1,6 @@
-> Bản 04/11/2026: viết lại theo thiết kế một cụm Ceph (D15) và thêm ceph4 (D18); số liệu LAP-24 đã kiểm ngày 04/11. Sơ đồ: `slide09-infrastructure.mmd`. Bản 21/10 (có VM truenas) không còn dùng.
+> **Bản dễ hiểu, Dũng đã duyệt: [`docs/giai-thich-so-do.md`](../giai-thich-so-do.md) mục Hình 08.**
+>
+> Nội dung bản 04/11/2026. Sơ đồ vẽ lại 16/12 (Phiên D): [`08-infrastructure.png`](../../diagrams/08-infrastructure.png). Bản Mermaid 04/11 chuyển sang [`docs/cu/kien-truc-0411/`](../cu/kien-truc-0411/slide09-infrastructure.mmd); lý do từng thay đổi ở [`diagrams/THAY-DOI.md`](../../diagrams/THAY-DOI.md). Số liệu LAP-24 kiểm ngày 04/11. Bản 21/10 (có VM truenas) không còn dùng.
 
 #### **Ôn lại khái niệm mạng và ảo hóa trước khi đọc**
 
@@ -15,14 +17,11 @@
 
 #### **Cách đọc sơ đồ**
 
-1. **Khung tím viền đậm** là cái laptop. Mọi thứ đều nằm trong nó; chỉ có Internet ở ngoài.
-2. Đọc **từ trên xuống**:
-   * host Kali;
-   * ba thứ host quản lý: phân vùng `/data` (chứa ổ đĩa ảo), switch ảo `virbr0`, và đường ra Internet;
-   * 4 VM Ceph cắm vào `virbr0`.
-3. **Chữ trên đường nối VM** là các port VM đó mở, tức là "muốn nói chuyện với VM này thì gõ cửa số mấy".
-4. **Nét đứt xám**: Internet chỉ dùng lúc cài đặt (kéo container image), lúc demo không cần.
-5. **ceph4 viền đứt xanh**: VM này chỉ tham gia cụm ở UC5 ("thêm 1 node", D18).
+1. **Khung tím ngoài cùng** là cái laptop LAP-24. Mọi thứ nằm trong nó. Bản cũ có ô Internet; bản mới bỏ vì chỉ dùng lúc cài, không dùng khi demo (C6).
+2. **Hàng trên:** phân vùng `/data` (chứa ổ đĩa ảo, cấp phát mỏng), host Kali chạy KVM, mạng ảo `virbr0` (host là địa chỉ `.1`).
+3. **Hàng dưới:** 4 VM ceph1–ceph4 cắm vào `virbr0`. Cả 4 vẽ giống nhau (C7); việc ceph4 được thêm ở UC5 nói bằng lời. VM tô màu tím vì là hạ tầng.
+4. **Trong mỗi ô VM:** RAM, vCPU, đĩa, rồi các cổng VM đó mở ("muốn nói chuyện với VM này thì gõ cửa số mấy"). Dải 6800–7568 dùng chung cho OSD, MDS, MGR, nên ở ceph1, ceph2 ghi "(OSD, MDS, MGR)".
+5. **Đường xanh xám không có đầu mũi tên** là "kết nối" (cắm vào mạng, gắn ổ ảo), không phải luồng dữ liệu.
 
 #### **Giải thích từng khối**
 
@@ -34,7 +33,7 @@
 | **virbr0 (NAT)** | Switch ảo cho mạng `192.168.122.0/24`; host là `.1`. | Hành lang chung nối các phòng. |
 | **ceph1 `.11`** | Node "nặng" nhất (MGR active, RGW, MDS standby) nên được 5 GB. Mở 80 (S3 của RGW), 8443 (dashboard), cùng port MON và OSD. | — |
 | **ceph2 `.12`** | 4,5 GB; chạy Samba và MDS active. Mở **445 (SMB)**, cùng port MON và OSD. | — |
-| **ceph3 `.13`** | 3,5 GB; chỉ có MON và OSD. Mở port MON (3300, 6789) và OSD (6800–7300). Đây là node nhóm tắt khi demo UC5. | — |
+| **ceph3 `.13`** | 3,5 GB; chỉ có MON và OSD. Mở port MON (3300, 6789) và OSD (6800–7568). Đây là node nhóm tắt khi demo UC5. | — |
 | **ceph4 `.14`** | 3 GB; chỉ có OSD, không có MON. Chỉ mở port OSD. Tham gia cụm ở UC5. | Phòng trọ mới xây thêm, dọn vào sau. |
 
 #### **Lời nói mẫu khi thuyết trình (khoảng 75 giây)**

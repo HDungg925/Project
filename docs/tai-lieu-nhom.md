@@ -243,13 +243,15 @@ Ref - Link MinIO
 
 ### T5.0 Tệp, quy ước chung, cách xem sơ đồ
 
-| Slide | Loại | Mã Mermaid (nguồn) | Ảnh xem trước | Giải thích đầy đủ |
+> **Cập nhật 16/12 (Phiên D):** 5 sơ đồ đã vẽ lại theo `diagrams/DESIGN-SYSTEM.md`, nằm ở [`diagrams/`](../diagrams/) (thêm hình 07 cơ chế phân quyền). Bản Mermaid 04/11 chuyển sang `docs/cu/kien-truc-0411/`, chỉ để tham khảo. Khối `mermaid` trong T5 bên dưới vẫn là bản 04/11; Phiên E2 thay bằng hình mới. Lý do từng thay đổi: [`diagrams/THAY-DOI.md`](../diagrams/THAY-DOI.md).
+
+| Slide | Loại | Sơ đồ mới (16/12) | Bản cũ 04/11 (Mermaid, PNG) | Giải thích đầy đủ |
 |---|---|---|---|---|
-| 6 | Business | [slide06-business.mmd](kien-truc/slide06-business.mmd) | [PNG](kien-truc/slide06-business-preview.png) | [business-explain.md](kien-truc/business-explain.md) |
-| 7 | Application | [slide07-application.mmd](kien-truc/slide07-application.mmd) | [PNG](kien-truc/slide07-application-preview.png) | [application-explain.md](kien-truc/application-explain.md) |
-| 8 | Integration | [slide08-integration.mmd](kien-truc/slide08-integration.mmd) | [PNG](kien-truc/slide08-integration-preview.png) | [integration-explain.md](kien-truc/integration-explain.md) |
-| 9 | Infrastructure | [slide09-infrastructure.mmd](kien-truc/slide09-infrastructure.mmd) | [PNG](kien-truc/slide09-infrastructure-preview.png) | [infrastructure-explain.md](kien-truc/infrastructure-explain.md) |
-| 10 | Deployment | [slide10-deployment.mmd](kien-truc/slide10-deployment.mmd) | [PNG](kien-truc/slide10-deployment-preview.png) | [deployment-explain.md](kien-truc/deployment-explain.md) |
+| 6 | Business | [02-business](../diagrams/02-business.png) | [slide06-business.mmd](cu/kien-truc-0411/slide06-business.mmd), [PNG](cu/kien-truc-0411/slide06-business-preview.png) | [business-explain.md](kien-truc/business-explain.md) |
+| 7 | Application | [03-application](../diagrams/03-application.png) | [slide07-application.mmd](cu/kien-truc-0411/slide07-application.mmd), [PNG](cu/kien-truc-0411/slide07-application-preview.png) | [application-explain.md](kien-truc/application-explain.md) |
+| 8 | Integration | [04](../diagrams/04-luong-uc1-smb.png), [05](../diagrams/05-luong-uc4-phan-quyen.png), [06](../diagrams/06-luong-uc5-chiu-loi.png) | [slide08-integration.mmd](cu/kien-truc-0411/slide08-integration.mmd), [PNG](cu/kien-truc-0411/slide08-integration-preview.png) | [integration-explain.md](kien-truc/integration-explain.md) |
+| 9 | Infrastructure | [08-infrastructure](../diagrams/08-infrastructure.png) | [slide09-infrastructure.mmd](cu/kien-truc-0411/slide09-infrastructure.mmd), [PNG](cu/kien-truc-0411/slide09-infrastructure-preview.png) | [infrastructure-explain.md](kien-truc/infrastructure-explain.md) |
+| 10 | Deployment | [09-deployment](../diagrams/09-deployment.png) | [slide10-deployment.mmd](cu/kien-truc-0411/slide10-deployment.mmd), [PNG](cu/kien-truc-0411/slide10-deployment-preview.png) | [deployment-explain.md](kien-truc/deployment-explain.md) |
 
 - **Nguồn của sơ đồ (ĐỀ XUẤT):** file `.mmd` là bản gốc. Khối `mermaid` trong T5 là bản chép nguyên văn để xem ngay trong tài liệu. Khi sửa sơ đồ: sửa `.mmd` → chép đè vào khối tương ứng ở T5 → xuất lại PNG cho slide.
 - **Đã kiểm hiển thị [đã chạy 04/11 trong phiên AI; chưa chạy lại trên LAP-24]:** vẽ cả 5 file `.mmd` bằng **hai bản**: mermaid-cli 11.4.2 (thực chất chạy Mermaid 11.17.2) và mermaid-cli 12.2.0 (Mermaid 12.3.0), Chromium headless. Hai bản cho cùng bố cục. Ảnh xem trước xuất bằng bản 11, độ rộng 2000 px. Máy vẽ không có font Arial nên chữ trên ảnh là font thay thế; trên LAP-24 chữ có thể rộng hơn một chút.
@@ -438,12 +440,12 @@ flowchart TB
 - **Cách đọc:** từ trên xuống theo 3 khung: **xanh lá = client** → **cam = gateway** (Samba, RGW) → **xanh dương = lõi Ceph** (MGR, RADOS · MON, RADOS · OSD, MDS). 3 khung không ghi tiêu đề (lý do ở dưới); nghĩa của từng khung ghi ở dòng đầu chú thích. Nét đứt xám = Should (IAM API, UC4 tầng 2).
 - **4 con đường:**
   - **File (UC1):** smbclient → Samba → MDS (metadata) và OSD (dữ liệu).
-  - **Block (UC2):** rbd/krbd trên Kali → **thẳng** OSD, không qua gateway.
+  - **Block (UC2):** rbd/krbd trên Kali → **qua mạng IP** (giao thức riêng của Ceph trên TCP): hỏi MON lấy bản đồ cụm, rồi gửi thẳng tới OSD; không qua gateway.
   - **Object (UC3–UC6):** client S3 → RGW → OSD.
   - **Quản trị:** trình duyệt → MGR (dashboard); ceph CLI, radosgw-admin → MON (lệnh quản trị qua librados).
 - **Điểm chính để trả lời vấn đáp:**
   - **Hai gateway, một kho:** Samba và RGW dịch hai giao thức khác nhau (SMB, S3) nhưng cùng ghi vào một RADOS (D17).
-  - **Block không có gateway:** thư viện phía client (krbd trong kernel Kali) tự chia ổ đĩa thành object RADOS và nói thẳng với OSD.
+  - **Block không có gateway:** thư viện phía client (krbd trong kernel Kali) tự chia ổ đĩa thành object RADOS, hỏi MON lấy bản đồ cụm, rồi nói thẳng với OSD qua mạng IP.
   - **RADOS = MON + OSD.** librados (dùng trong RGW, Samba, ceph CLI…) hỏi MON lấy bản đồ cụm, rồi tự tính vị trí và đọc/ghi thẳng OSD. Vì vậy mũi tên dữ liệu trỏ vào OSD, còn mũi tên của ceph CLI trỏ vào MON.
   - **MDS chỉ giữ metadata** (tên file, thư mục, quyền). Dữ liệu file đi thẳng từ Samba (qua libcephfs) tới OSD, không đi qua MDS.
   - **Module `smb` nằm trong MGR:** nó chỉ *triển khai và cấu hình* container Samba (qua cephadm), không nằm trên đường đi của dữ liệu.
@@ -605,10 +607,10 @@ flowchart TB
     HOST ---|"NAT qua host"| INET
     HOST ---|"ổ đĩa ảo<br/>(cấp phát mỏng)"| DATA
     HOST ---|"là .1"| NET
-    NET ---|"80 S3 · 8443 dashboard<br/>MON 3300, 6789<br/>OSD 6800–7300"| VM_C1
-    NET ---|"445 SMB<br/>MON 3300, 6789<br/>OSD 6800–7300"| VM_C2
-    NET ---|"MON 3300, 6789<br/>OSD 6800–7300"| VM_C3
-    NET ---|"OSD 6800–7300"| VM_C4
+    NET ---|"80 S3 · 8443 dashboard<br/>MON 3300, 6789<br/>OSD 6800–7568"| VM_C1
+    NET ---|"445 SMB<br/>MON 3300, 6789<br/>OSD 6800–7568"| VM_C2
+    NET ---|"MON 3300, 6789<br/>OSD 6800–7568"| VM_C3
+    NET ---|"OSD 6800–7568"| VM_C4
 
     linkStyle 0 stroke:#616161,stroke-width:2px,stroke-dasharray:6 4
     linkStyle 1,2,3,4,5,6 stroke:#37474F,stroke-width:2px
@@ -860,7 +862,7 @@ ceph df                   # STORED của cephfs.cephfs.data tăng so với lúc 
 ### UC2 – Block: cấp ổ đĩa RBD (mức ngắn)
 
 - **Chứng minh:** O1; B2. **Capability:** CAP2. **Hạng:** Must (mức ngắn, vì Project 1 đã làm RBD cho máy ảo, T4.1).
-- **Thiết kế (ĐỀ XUẤT):** image `nhom7-disk` 1 GiB (cấp phát mỏng) trong pool `rbd` (replicated ×3). Host Kali là client: driver RBD trong kernel Kali (krbd) map image thành ổ `/dev/rbd0`; Kali format ext4 rồi mount. **Không có gateway:** krbd tự nói chuyện với MON và OSD (D17). Kali dùng user riêng `client.kali-rbd`, không dùng `client.admin` (K1).
+- **Thiết kế (ĐỀ XUẤT):** image `nhom7-disk` 1 GiB (cấp phát mỏng) trong pool `rbd` (replicated ×3). Host Kali là client: driver RBD trong kernel Kali (krbd) map image thành ổ `/dev/rbd0`; Kali format ext4 rồi mount. **Không có gateway:** krbd tự nói chuyện với MON và OSD qua mạng IP, bằng giao thức riêng của Ceph trên TCP; không dùng FC hay iSCSI (D17; `docs/kiem-chung.md` mục 1). Kali dùng user riêng `client.kali-rbd`, không dùng `client.admin` (K1).
 - **Cần có sẵn từ T7:** pool `rbd` (đã `rbd pool init`, `pg_num` nhỏ, E8); user `client.kali-rbd` (quyền `profile rbd` trên pool `rbd`, K1); trên Kali: gói `ceph-common`, `/etc/ceph/ceph.conf` (bản tối giản) và keyring của `client.kali-rbd` trong `/etc/ceph/`.
 
 **Chuẩn bị trước:**
@@ -1645,7 +1647,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 2 | (Sửa 04/11) "Storage gateway" của nhóm là gì? RBD có gateway không? | Gateway = thành phần dịch giao thức client sang RADOS (D17, ĐỀ XUẤT): (a) RGW dịch S3 → RADOS; (b) Samba dịch SMB → CephFS → RADOS. Cả hai nằm **trên đường đi** của dữ liệu. RBD không có daemon gateway: krbd/librbd phía client tự chia ổ thành object RADOS. Gateway cho block (NVMe-oF, iSCSI): ngoài phạm vi |
 | 3 | Vì sao không dùng AWS? | D2: demo không phụ thuộc Internet; tránh phí; chưa chắc tạo được tài khoản không cần thẻ |
 | 4 | (Sửa 04/11) Hệ thống có SPOF nào? | RGW 1 instance (ceph1), Samba 1 instance (ceph2), cả laptop (T5.6). MDS có standby nên không phải SPOF [dự kiến] |
-| 5 | (Sửa 04/11) MDS mặc định dùng 4 GiB cache, sao lab chỉ cho 512 MiB? | `mds_cache_memory_limit` mặc định 4 GiB [docs Tentacle]; docs khuyến nghị ≥ 8 GB RAM cho MDS ở mức đó [docs Squid]. Lab ít file nên hạ 512 MiB (F2). Đây là mục tiêu, MDS có thể vượt tạm thời. Số RAM đo được: điền sau (D11) |
+| 5 | (Sửa 04/11) MDS mặc định dùng 4 GiB cache, sao lab chỉ cho 512 MiB? | `mds_cache_memory_limit` mặc định 4 GiB [docs Tentacle]; docs Tentacle khuyến nghị cache tối thiểu 1 GiB [docs Tentacle, `start/hardware-recommendations`]. Lab ít file nên hạ 512 MiB (F2), thấp hơn mức đó mà vẫn chạy ổn. Đây là mục tiêu, MDS có thể vượt tạm thời. Số đo 17/11: mỗi MDS dùng khoảng 45 MiB [đã chạy 17/11] |
 | 6 | (Sửa 04/11) 4 node Ceph trên 1 laptop thì có ý nghĩa gì? | Mô phỏng failure domain để học cơ chế (CRUSH, EC, recovery, backfill). Failure domain thật là cái laptop: triển khai thật phải tách máy, ổ, nguồn điện, mạng (T5.4) |
 | 7 | File khác object thế nào? | Cây thư mục + phân quyền + sửa tại chỗ, so với key + metadata + ghi cả object qua HTTP |
 | 8 | (Sửa 04/11) Sao không cho share SMB và bucket S3 thấy cùng một dữ liệu? | Nhóm bỏ phần file↔object (D16; D9 đã hủy). CephFS và RGW là 2 giao diện riêng trên cùng RADOS, dữ liệu nằm ở pool khác nhau nên không tự thấy nhau. Cầu nối kiểu NFS export bucket có nhiều giới hạn (ghi tuần tự cả file, không đổi tên thư mục…): ngoài phạm vi |
@@ -1682,7 +1684,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 39 | Vì sao chạy 2 MDS? | 1 active + 1 standby: active chết thì standby lên thay. Thiếu standby thì cụm cảnh báo `MDS_INSUFFICIENT_STANDBY`, không lên HEALTH_OK (F3) |
 | 40 | Vì sao chỉ SMB2/3? SMB1 nguy hiểm thế nào? | Samba do Ceph quản lý không hỗ trợ SMB1 [docs]. SMB1 có lỗ hổng MS17-010 (EternalBlue), bị mã độc WannaCry khai thác năm 2017. SMB3 có hỗ trợ ký và mã hóa; lab có bật mã hóa không: [?] |
 | 41 | Ổ RBD khác share SMB thế nào khi nhìn từ client? | RBD: client thấy một ổ trống, tự format, tự quản lý filesystem (ext4). Không nên mount cùng một ổ ext4 trên 2 máy cùng lúc vì ext4 không được thiết kế cho việc đó, dễ hỏng dữ liệu [kinh nghiệm]. SMB/CephFS: nhiều client cùng dùng một cây thư mục, MDS điều phối |
-| 42 | krbd khác librbd ở đâu? | krbd là driver trong kernel, tạo ra `/dev/rbd0` (UC2 dùng). librbd là thư viện chạy ở user space, QEMU/Proxmox dùng để làm ổ cho máy ảo (Project 1); không cần module kernel [kinh nghiệm] |
+| 42 | krbd khác librbd ở đâu? | krbd là driver trong kernel, tạo ra `/dev/rbd0` (UC2 dùng). librbd là thư viện chạy ở user space, QEMU/Proxmox dùng để làm ổ cho máy ảo (Project 1); không cần module kernel [docs Tentacle, `rbd/`] |
 | 43 | CVE-2025-30156 liên quan gì tới lab? | Key CephX kiểu cũ (`aes`) mã hóa bằng AES-CBC không có HMAC → có thể bị lật bit, vượt xác thực. Từ 20.2.4, cụm mới dùng key `aes256k` (AES256-CTS-HMAC-SHA384-192). Client phải đủ mới: kernel ≥ 7.0, `ceph-common` ≥ 20.2.4; LAP-24 đạt (K4). Vì vậy nhóm ghim ≥ 20.2.4, chọn 20.2.5 (D4) [docs] |
 | 44 | Thêm ceph4 thì chuyện gì xảy ra? | CRUSH tính lại; chỉ một phần PG dời sang OSD mới (backfill), không phải toàn bộ; client vẫn đọc/ghi; tổng dung lượng tăng (file AI mục 6, UC5-D3→D4) |
 | 45 | Vì sao ceph4 không có MON? | Giữ 3 MON (số lẻ). Quorum cần đa số: 4 MON cần 3 đồng ý nên cũng chỉ chịu mất 1 MON như 3 MON, mà tốn thêm RAM. Cephadm mặc định tự thêm MON lên host mới nên phải ghim (N1) |
@@ -1690,7 +1692,7 @@ for vm in ceph1 ceph2 ceph3 ceph4; do virsh snapshot-revert $vm truoc-demo; done
 | 47 | "Xóa 1 node" trong demo khác gỡ node thật thế nào? | Demo là node chết đột ngột (`virsh destroy`): degraded, tạm hết dự phòng. Gỡ có kế hoạch (drain) chép dữ liệu đi trước rồi mới gỡ, lúc nào cũng còn dự phòng; nhóm không demo phần này (D18) |
 | 48 | Có 4 host mà ceph3 chết lâu thì sao? | Sau `mon_osd_down_out_interval` (mặc định 10 phút [docs]) OSD bị đánh dấu out, Ceph dựng lại mảnh thiếu lên host còn lại → hết degraded mà không cần ceph3. Khi ceph3 quay lại, một phần dữ liệu dời về (N4) |
 | 49 | Vì sao đặt cố định số PG thay vì để autoscaler lo? | Pool mới bắt đầu với 1 PG; pool EC 1 PG thì thêm ceph4 có thể không dời được dữ liệu; autoscaler có thể đổi số PG giữa buổi demo. Nên 3 pool chứa dữ liệu đặt 32 / 16 / 8 PG và tắt autoscaler (E8) |
-| 50 | Vì sao CephFS và RBD không dùng EC? | Pool data mặc định của CephFS nên là replicated [docs, chưa kiểm lại trên Tentacle]; RBD trên EC phải bật `allow_ec_overwrites` và vẫn cần pool replicated cho metadata. Giữ EC ở một chỗ (data của RGW) cho dễ giải thích (file AI mục 3.5) |
+| 50 | Vì sao CephFS và RBD không dùng EC? | Pool data mặc định của CephFS nên là replicated [docs Tentacle, `cephfs/createfs`]; RBD trên EC phải bật `allow_ec_overwrites` và vẫn cần pool replicated cho metadata. Giữ EC ở một chỗ (data của RGW) cho dễ giải thích (file AI mục 3.5) |
 | 51 | Dashboard có thay được CLI không? | Dashboard (module của MGR) xem trạng thái và làm được một số thao tác. Nhóm cài bằng CLI để chép lại, chạy lại, đối chiếu docs và có bằng chứng; module `smb`, rate limit, IAM Accounts không có trong danh sách tính năng dashboard [docs]. Không cài monitoring stack nên không có biểu đồ hiệu năng (D19) |
 | 52 | Cài trên Kali (bản rolling) có rủi ro gì? | Cập nhật có thể làm hỏng libvirt/QEMU nên không `apt full-upgrade` sát ngày demo (H7). Ngược lại, Kali mới nên kernel 7.1 và `ceph-common` 20.2.4 đủ cho key `aes256k` (K4) |
 

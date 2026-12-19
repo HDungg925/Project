@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cơ chế phân quyền S3 của RGW</title>
+  <!-- Phiên D, 16/12/2026. Theo diagrams/DESIGN-SYSTEM.md. Hình mới (D4). Nguồn: docs/kiem-chung.md mục 2.3, 2.4 (P1-P4); runbook 05 mục 5.6. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink:   #1B1B1B;
+      --color-muted: #5B6B82;
+      --font-sans:   Arial, 'Liberation Sans', Helvetica, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           display: flex; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="07-co-che-phan-quyen-title 07-co-che-phan-quyen-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+        <title id="07-co-che-phan-quyen-title">Cơ chế phân quyền S3 của RGW</title>
+        <desc id="07-co-che-phan-quyen-desc">Một dòng luật trong policy trả lời 4 câu: ai (Principal), làm gì (Action), trên cái gì (Resource), cho hay cấm (Effect). Luật gắn vào bucket (bucket policy, nhóm đã chạy ở UC4) hoặc gắn vào user, group (IAM policy). Ví dụ alice-ro chỉ được đọc. Luật chung: không có Allow là cấm, Deny &gt; Allow.</desc>
+        <defs>
+        <marker id="07-co-che-phan-quyen-data" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#1B1B1B"/></marker>
+        <marker id="07-co-che-phan-quyen-ctrl" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#5B6B82"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#FFFFFF"/>
+        <!-- khung -->
+        <rect x="40" y="40" width="1200" height="176" rx="8" fill="#FFE9CC" fill-opacity="0.45" stroke="#C2410C" stroke-width="2"/>
+        <rect x="56" y="24" width="489.9671999999998" height="32" rx="2" fill="#FFFFFF"/>
+        <text x="64" y="50" font-size="28" font-weight="700" fill="#C2410C">Policy: mỗi dòng luật trả lời 4 câu</text>
+        <!-- đường -->
+        <path d="M330,216 L330,290" fill="none" stroke="#5B6B82" stroke-width="2" marker-end="url(#07-co-che-phan-quyen-ctrl)"/>
+        <path d="M950,216 L950,290" fill="none" stroke="#5B6B82" stroke-width="2" marker-end="url(#07-co-che-phan-quyen-ctrl)"/>
+        <!-- ô, nhãn, chú thích -->
+        <rect x="64" y="72" width="272" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="80" y="106" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">AI?</text>
+        <text x="80" y="146" font-size="34" font-weight="700" fill="#1B1B1B">Principal</text>
+        <text x="80" y="184" font-size="28" fill="#1B1B1B">user, group</text>
+        <rect x="360" y="72" width="272" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="376" y="106" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">LÀM GÌ?</text>
+        <text x="376" y="146" font-size="34" font-weight="700" fill="#1B1B1B">Action</text>
+        <text x="376" y="184" font-size="28" fill="#1B1B1B">s3:GetObject</text>
+        <rect x="656" y="72" width="272" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="672" y="106" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">TRÊN CÁI GÌ?</text>
+        <text x="672" y="146" font-size="34" font-weight="700" fill="#1B1B1B">Resource</text>
+        <text x="672" y="184" font-size="28" fill="#1B1B1B">bucket, object</text>
+        <rect x="952" y="72" width="272" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="968" y="106" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">CHO HAY CẤM?</text>
+        <text x="968" y="146" font-size="34" font-weight="700" fill="#1B1B1B">Effect</text>
+        <text x="968" y="184" font-size="28" fill="#1B1B1B">Allow, Deny</text>
+        <rect x="338" y="234" width="115" height="34" fill="#FFFFFF"/>
+        <text x="346" y="260" font-size="28" fill="#5B6B82" text-anchor="start">gắn vào</text>
+        <rect x="958" y="234" width="115" height="34" fill="#FFFFFF"/>
+        <text x="966" y="260" font-size="28" fill="#5B6B82" text-anchor="start">gắn vào</text>
+        <rect x="40" y="292" width="580" height="164" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="56" y="326" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">BUCKET POLICY</text>
+        <text x="56" y="366" font-size="34" font-weight="700" fill="#1B1B1B">Gắn vào bucket</text>
+        <text x="56" y="404" font-size="28" fill="#1B1B1B">ghi rõ Principal</text>
+        <text x="56" y="440" font-size="28" fill="#1B1B1B">nhóm dùng ở UC4</text>
+        <rect x="660" y="292" width="580" height="164" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="676" y="326" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">IAM POLICY</text>
+        <text x="676" y="366" font-size="34" font-weight="700" fill="#1B1B1B">Gắn vào user, group</text>
+        <text x="676" y="404" font-size="28" fill="#1B1B1B">không ghi Principal</text>
+        <text x="676" y="440" font-size="28" fill="#1B1B1B">vào group là có quyền group</text>
+        <rect x="40" y="488" width="580" height="132" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="56" y="528" font-size="28" fill="#1B1B1B">Ví dụ: bucket nhom7-data</text>
+        <text x="56" y="564" font-size="28" fill="#1B1B1B">alice-ro: GetObject, ListBucket</text>
+        <text x="56" y="600" font-size="28" fill="#1B1B1B">PUT không có Allow nên bị 403</text>
+        <rect x="660" y="488" width="580" height="132" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="676" y="528" font-size="28" fill="#1B1B1B">Luật chung:</text>
+        <text x="676" y="564" font-size="28" fill="#1B1B1B">không có Allow là cấm,</text>
+        <text x="676" y="600" font-size="28" fill="#1B1B1B">Deny &gt; Allow</text>
+        <g font-size="26" fill="#1B1B1B">
+        <rect x="40" y="660" width="28" height="28" rx="4" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="76" y="683">Phần của policy (RGW đọc)</text>
+        <rect x="430.59999999999997" y="660" width="28" height="28" rx="4" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="466.59999999999997" y="683">Nơi gắn policy</text>
+        <rect x="672.48" y="660" width="28" height="28" rx="4" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="708.48" y="683">Ghi chú</text>
+        <line x1="836.36" y1="674" x2="884.36" y2="674" stroke="#5B6B82" stroke-width="2" marker-end="url(#07-co-che-phan-quyen-ctrl)"/>
+        <text x="896.36" y="683">Gắn vào</text>
+        </g>
+        </svg>
+    </div>
+  </div>
+</body>
+</html>

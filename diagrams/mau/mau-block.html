@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hình mẫu: Ổ đĩa Ceph đi qua mạng IP</title>
+  <!-- Hình mẫu của diagrams/DESIGN-SYSTEM.md (Phiên C). Không phải sơ đồ chính thức: Phiên D vẽ lại. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink:   #1B1B1B;
+      --color-muted: #5B6B82;
+      --font-sans:   Arial, 'Liberation Sans', Helvetica, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           display: flex; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="mau-block-title mau-block-desc"
+           font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+        <title id="mau-block-title">Ổ đĩa Ceph đi qua mạng IP (hình mẫu)</title>
+        <desc id="mau-block-desc">Máy Kali hỏi MON lấy bản đồ cụm rồi đọc ghi dữ liệu thẳng với các OSD qua mạng IP; ứng dụng S3 đi qua cổng RGW.</desc>
+        <defs>
+          <marker id="mb-data" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#1B1B1B"/></marker>
+          <marker id="mb-ctrl" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#5B6B82"/></marker>
+        </defs>
+
+        <rect width="100%" height="100%" fill="#FFFFFF"/>
+
+        <!-- ===== Vùng hạ tầng (khung tím) ===== -->
+        <rect x="600" y="24" width="648" height="480" rx="8" fill="#EEE9F7" fill-opacity="0.45" stroke="#5B3FA0" stroke-width="2"/>
+        <rect x="616" y="10" width="560" height="30" rx="2" fill="#FFFFFF"/>
+        <text x="624" y="34" font-size="28" font-weight="700" fill="#5B3FA0">Hạ tầng: 4 VM, mạng 192.168.122.0/24</text>
+
+        <!-- ===== Mũi tên (vẽ trước ô) ===== -->
+        <!-- Điều khiển: Kali → MON -->
+        <line x1="320" y1="120" x2="738" y2="120" stroke="#5B6B82" stroke-width="2" marker-end="url(#mb-ctrl)"/>
+        <rect x="356" y="80" width="224" height="32" fill="#FFFFFF"/>
+        <text x="468" y="104" font-size="28" fill="#5B6B82" text-anchor="middle">1. lấy bản đồ cụm</text>
+
+        <!-- Dữ liệu: Kali → OSD ceph4 / ceph2 / ceph1 -->
+        <path d="M280,184 V224 Q280,232 288,232 H1072 Q1080,232 1080,240 V350" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+        <path d="M240,184 V256 Q240,264 248,264 H916 Q924,264 924,272 V350" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+        <path d="M200,184 V288 Q200,296 208,296 H700 Q708,296 708,304 V350" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+        <rect x="352" y="188" width="232" height="34" fill="#FFFFFF"/>
+        <text x="468" y="214" font-size="28" fill="#1B1B1B" font-weight="700" text-anchor="middle">2. đọc/ghi dữ liệu</text>
+
+        <!-- Dữ liệu: ứng dụng → RGW → OSD ceph1 -->
+        <line x1="300" y1="416" x2="338" y2="416" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+        <line x1="560" y1="416" x2="606" y2="416" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+
+        <!-- ===== Ô ===== -->
+        <!-- Máy Kali: client + nhấn (viền vàng đậm bên ngoài) -->
+        <rect x="32" y="48" width="296" height="144" rx="10" fill="none" stroke="#B45309" stroke-width="5"/>
+        <rect x="40" y="56" width="280" height="128" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="90" font-size="28" font-weight="700" fill="#2E7D32" letter-spacing="1">CLIENT</text>
+        <text x="56" y="130" font-size="34" font-weight="700" fill="#1B1B1B">Máy Kali</text>
+        <text x="56" y="166" font-size="28" fill="#1B1B1B">ổ /dev/rbd0</text>
+
+        <!-- MON -->
+        <rect x="740" y="56" width="384" height="128" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="756" y="90" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">LÕI CEPH</text>
+        <text x="756" y="130" font-size="34" font-weight="700" fill="#1B1B1B">MON (ceph1–3)</text>
+        <text x="756" y="166" font-size="28" fill="#1B1B1B">giữ bản đồ cụm, 3300</text>
+
+        <!-- Ứng dụng S3 -->
+        <rect x="40" y="352" width="260" height="128" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="386" font-size="28" font-weight="700" fill="#2E7D32" letter-spacing="1">CLIENT</text>
+        <text x="56" y="426" font-size="34" font-weight="700" fill="#1B1B1B">Ứng dụng</text>
+        <text x="56" y="462" font-size="28" fill="#1B1B1B">aws cli</text>
+
+        <!-- RGW -->
+        <rect x="340" y="352" width="220" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="356" y="386" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">GATEWAY</text>
+        <text x="356" y="426" font-size="34" font-weight="700" fill="#1B1B1B">RGW</text>
+        <text x="356" y="462" font-size="28" fill="#1B1B1B">S3, cổng 80</text>
+
+        <!-- OSD -->
+        <rect x="608" y="352" width="200" height="128" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="624" y="386" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">OSD</text>
+        <text x="624" y="426" font-size="34" font-weight="700" fill="#1B1B1B">ceph1</text>
+        <text x="624" y="462" font-size="28" fill="#1B1B1B">6800–7568</text>
+
+        <rect x="824" y="352" width="200" height="128" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="840" y="386" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">OSD</text>
+        <text x="840" y="426" font-size="34" font-weight="700" fill="#1B1B1B">ceph2</text>
+        <text x="840" y="462" font-size="28" fill="#1B1B1B">6800–7568</text>
+
+        <rect x="1040" y="352" width="200" height="128" rx="6" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+        <text x="1056" y="386" font-size="28" font-weight="700" fill="#1E5AA8" letter-spacing="1">OSD</text>
+        <text x="1056" y="426" font-size="34" font-weight="700" fill="#1B1B1B">ceph4</text>
+        <text x="1056" y="462" font-size="28" fill="#1B1B1B">6800–7568</text>
+
+        <!-- ===== Chú thích (dải dưới) ===== -->
+        <g font-size="26" fill="#1B1B1B">
+          <rect x="40"  y="544" width="28" height="28" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+          <text x="76"  y="567">Client</text>
+          <rect x="168" y="544" width="28" height="28" rx="4" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+          <text x="204" y="567">Gateway</text>
+          <rect x="320" y="544" width="28" height="28" rx="4" fill="#E3EEFB" stroke="#1E5AA8" stroke-width="2.5"/>
+          <text x="356" y="567">Lõi Ceph</text>
+          <rect x="476" y="544" width="28" height="28" rx="4" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+          <text x="512" y="567">Hạ tầng</text>
+          <line x1="624" y1="558" x2="672" y2="558" stroke="#1B1B1B" stroke-width="3" marker-end="url(#mb-data)"/>
+          <text x="684" y="567">Dữ liệu</text>
+          <line x1="800" y1="558" x2="848" y2="558" stroke="#5B6B82" stroke-width="2" marker-end="url(#mb-ctrl)"/>
+          <text x="860" y="567">Điều khiển</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,27 +1,28 @@
-> Bản 04/11/2026: viết lại theo thiết kế một cụm Ceph (D15) và bố cục mới của slide 7 (sửa 04/11). Sơ đồ: `slide07-application.mmd`. Bản 21/10 (có TrueNAS, Cloud Sync) không còn dùng. Bản cũ thiếu lời nói mẫu, câu hỏi vấn đáp, "Không được nói"; bản này đã bổ sung.
+> **Bản dễ hiểu, Dũng đã duyệt: [`docs/giai-thich-so-do.md`](../giai-thich-so-do.md) mục Hình 03.**
+>
+> Nội dung bản 04/11/2026. Sơ đồ vẽ lại 16/12 (Phiên D): [`03-application.png`](../../diagrams/03-application.png). Bản Mermaid 04/11 chuyển sang [`docs/cu/kien-truc-0411/`](../cu/kien-truc-0411/slide07-application.mmd); lý do từng thay đổi ở [`diagrams/THAY-DOI.md`](../../diagrams/THAY-DOI.md). Bản 21/10 (có TrueNAS, Cloud Sync) không còn dùng.
 
 #### **Cách đọc sơ đồ**
 
-Đọc **từ trên xuống, qua 3 khung**:
+Đọc **từ trái sang phải qua 3 cột**:
 
-1. **Khung xanh lá (trên cùng):** client, tức chương trình chủ động gửi yêu cầu.
-2. **Khung cam (giữa):** **gateway**, tức "người phiên dịch" đổi giao thức của client sang Ceph: Samba (SMB) và RGW (S3).
-3. **Khung xanh dương (dưới cùng):** **lõi Ceph**: MGR, RADOS (MON + OSD), MDS.
-
-3 khung **không ghi tiêu đề là cố ý**: Mermaid luôn đặt tiêu đề ở giữa khung, mà đường nối đi qua đúng chỗ đó và đè lên chữ. Nghĩa của từng khung ghi ở dòng đầu chú thích (dưới sơ đồ). Khi dựng slide, có thể gõ thêm nhãn "Client", "Gateway", "Lõi Ceph" bên cạnh khung bằng công cụ làm slide.
+1. **Cột trái (xanh lá):** client, tức bên chủ động gửi yêu cầu: quản trị viên, máy Kali có ổ `/dev/rbd0`, máy dùng SMB, ứng dụng S3.
+2. **Cột giữa (cam):** gateway, "người phiên dịch" đổi giao thức của client sang Ceph: Samba (SMB, cổng 445) và RGW (S3, cổng 80).
+3. **Khung "Cụm Ceph" bên phải (xanh dương):** MGR, MON, MDS, OSD. Bản cũ ghi "RADOS = MON + OSD" trên ô; bản mới bỏ chữ RADOS khỏi hình, giải thích bằng lời.
 
 Ký hiệu:
 
-* **Mũi tên** đi từ bên gọi tới bên được gọi.
-* **Chữ trên mũi tên** là *giao diện* (interface).
-* **Nét đứt xám** là phần Should (IAM API, UC4 tầng 2).
+* **Mũi tên đen, dày:** dữ liệu đi (đọc/ghi). **Mũi tên xanh xám, mảnh:** điều khiển hoặc metadata (hỏi bản đồ cụm, hỏi thư mục, lệnh quản trị).
+* Số "1.", "2." trên mũi tên là thứ tự bước.
 
 Sau đó lần theo **4 con đường**:
 
-* **File (UC1):** smbclient → Samba → MDS (metadata) và OSD (dữ liệu).
-* **Block (UC2):** rbd/krbd trên Kali → **thẳng** OSD, không qua gateway.
-* **Object (UC3–UC6):** client S3 → RGW → OSD.
-* **Quản trị:** trình duyệt → MGR (dashboard); ceph CLI, radosgw-admin → MON.
+* **Block (UC2):** máy Kali "1. lấy bản đồ cụm" từ MON, rồi "2. đọc/ghi qua mạng IP" thẳng tới OSD bằng giao thức của Ceph; không qua gateway. Đây là chỗ bản cũ thiếu (không có MON, không ghi "qua mạng").
+* **File (UC1):** máy dùng SMB → Samba → MDS (metadata) và OSD (dữ liệu).
+* **Object (UC3–UC6):** ứng dụng S3 → RGW → OSD.
+* **Quản trị:** trình duyệt → MGR (dashboard); lệnh `ceph` → MON.
+
+Mũi tên "IAM API" nét đứt của bản cũ đã bỏ: phần đó (UC4 tầng 2) chưa chạy trên lab (C6).
 
 #### **Ôn lại khái niệm nền trước khi vào từng khối**
 
@@ -39,7 +40,7 @@ Sau đó lần theo **4 con đường**:
 | Khối | Là gì | Ví dụ đời thường |
 | --- | --- | --- |
 | **smbclient** | Công cụ dòng lệnh nói SMB, dùng thay cho File Explorer khi demo. | File Explorer bản gõ lệnh. |
-| **rbd + krbd** (ổ `/dev/rbd0`) | `rbd` là lệnh quản lý image RBD. `rbd map` nhờ krbd trong kernel Kali gắn image thành ổ `/dev/rbd0`; sau đó Kali dùng như ổ thật (`mkfs.ext4`, `mount`). Nói **thẳng** với OSD, không qua gateway. Kali dùng một user Ceph riêng, chỉ có quyền trên pool `rbd` (gotcha K1). | Cắm ổ cứng USB, nhưng ổ nằm ở kho bên kia mạng. |
+| **rbd + krbd** (ổ `/dev/rbd0`) | `rbd` là lệnh quản lý image RBD. `rbd map` nhờ krbd trong kernel Kali gắn image thành ổ `/dev/rbd0`; sau đó Kali dùng như ổ thật (`mkfs.ext4`, `mount`). Đi **qua mạng IP** tới MON (lấy bản đồ cụm) rồi thẳng tới OSD, không qua gateway; không dùng FC hay iSCSI. Kali dùng một user Ceph riêng, chỉ có quyền trên pool `rbd` (gotcha K1). | Cắm ổ cứng USB, nhưng ổ nằm ở kho bên kia mạng. |
 | **Client S3** (aws cli, rclone, boto3/curl) | Ba công cụ khác nhau, cùng nói S3 với cùng một RGW (chứng minh B2). Lưu ý: **boto3 chỉ tính ra presigned URL ngay trên máy client, không gửi gì tới RGW**; curl mới là bên gửi request GET. Mũi tên nét đứt IAM API là phần Should (UC4 tầng 2). | Ba hãng điện thoại khác nhau cùng gọi vào một tổng đài. |
 | **Trình duyệt (dashboard)** | Mở dashboard của Ceph, một module nằm trong MGR, qua HTTPS (cổng 8443). | Màn hình camera của phòng điều hành. |
 | **ceph CLI / radosgw-admin** | Công cụ quản trị. Đi **thẳng vào RADOS qua librados**, không qua S3, nên **không bị kiểm SigV4 hay bucket policy**. Chỉ dùng được trên máy có keyring admin (tệp chứa khóa quản trị). Mũi tên trỏ vào MON vì MON nhận lệnh quản trị cụm; radosgw-admin còn đọc/ghi thẳng các object cấu hình của RGW trên OSD. Ví dụ: `radosgw-admin user create`, `quota set`, `ceph -s`. | Chìa khóa vạn năng của quản lý tòa nhà, không cần quẹt thẻ ở cửa. |
@@ -63,14 +64,14 @@ Sau đó lần theo **4 con đường**:
 >
 > Khung xanh dương dưới cùng là lõi Ceph. RADOS gồm MON giữ bản đồ cụm và OSD giữ dữ liệu. MDS giữ mục lục cho file. MGR là phòng điều hành.
 >
-> Chú ý ba điều. Một: file, block và object cuối cùng đều ghi vào cùng các OSD, một kho cho ba kiểu. Hai: block không cần gateway, lệnh rbd trên Kali nói thẳng với OSD. Ba: công cụ quản trị đi thẳng vào RADOS, không qua S3, nên chỉ máy có khóa admin mới dùng được.
+> Chú ý ba điều. Một: file, block và object cuối cùng đều ghi vào cùng các OSD, một kho cho ba kiểu. Hai: block không cần gateway; ổ đĩa vẫn đi qua mạng IP, Kali hỏi MON rồi nói thẳng với OSD. Ba: công cụ quản trị đi thẳng vào RADOS, không qua S3, nên chỉ máy có khóa admin mới dùng được.
 >
 > Slide sau sẽ cho thấy một request cụ thể đi qua các khối này như thế nào."
 
 #### **3 câu hỏi vấn đáp dễ gặp**
 
 1. **"Block không qua gateway thì ai đổi ổ đĩa thành object?"**
-   Thư viện phía client: krbd trong kernel Kali chia ổ thành nhiều object RADOS (mặc định mỗi object 4 MiB [docs; kiểm bằng `rbd info`]), tự tính vị trí bằng CRUSH rồi gửi thẳng tới OSD. Không có daemon trung gian nên không có điểm nghẽn ở giữa. Đổi lại, máy client phải có khóa Ceph; vì vậy Kali chỉ được cấp một user riêng có quyền trên pool `rbd` (K1).
+   Thư viện phía client: krbd trong kernel Kali chia ổ thành nhiều object RADOS (mặc định mỗi object 4 MiB [docs; kiểm bằng `rbd info`]), lấy bản đồ cụm từ MON, tự tính vị trí bằng CRUSH rồi gửi qua mạng IP thẳng tới OSD. Không có daemon trung gian nên không có điểm nghẽn ở giữa. Đổi lại, máy client phải có khóa Ceph; vì vậy Kali chỉ được cấp một user riêng có quyền trên pool `rbd` (K1).
 2. **"Dữ liệu file có đi qua MDS không? MDS có phải điểm nghẽn?"**
    Không. MDS chỉ trả lời câu hỏi về metadata (file tên gì, nằm trong thư mục nào, ai có quyền); nội dung file đi thẳng từ Samba tới OSD. Lab chạy 2 MDS (một active, một standby) để MDS active hỏng thì bản standby nhận thay (gotcha F3).
 3. **"ceph CLI / radosgw-admin có bị bucket policy chặn không?"**
@@ -80,7 +81,8 @@ Sau đó lần theo **4 con đường**:
 
 * "Samba (hoặc RGW) **lưu** dữ liệu." Gateway chỉ dịch giao thức; dữ liệu nằm ở OSD.
 * "Dữ liệu file đi **qua MDS**." MDS chỉ giữ metadata.
-* "Block cũng **đi qua gateway**." RBD nói thẳng với OSD.
+* "Block cũng **đi qua gateway**." RBD nói thẳng với MON, OSD qua mạng IP.
+* "Block **làm việc trực tiếp với ổ cứng**." Sai: dữ liệu đi qua mạng IP tới OSD; OSD mới là chương trình giữ ổ cứng.
 * "MON hoặc MGR **tham gia đọc/ghi dữ liệu**." MON chỉ đưa bản đồ cụm; MGR là phòng điều hành.
 * "SigV4 **mã hóa** nội dung." SigV4 chỉ ký; muốn mã hóa đường truyền phải có TLS (D14).
 * "Module smb **chính là** Samba." Module `smb` nằm trong MGR, chỉ dựng và cấu hình container Samba.

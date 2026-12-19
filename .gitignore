@@ -15,3 +15,6 @@ smb.cred
 
 # Cấu hình Claude Code riêng của từng máy (skill trong .claude/skills/ vẫn đưa vào git)
 .claude/settings.local.json
+
+# Slide dựng từ slides/src/build.py, nhúng video nên nặng
+slides/*.pptx

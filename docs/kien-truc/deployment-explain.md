@@ -1,4 +1,6 @@
-> Bản 04/11/2026: viết lại theo thiết kế một cụm Ceph (D15), thêm MDS, Samba, ceph4 (D18). Sơ đồ: `slide10-deployment.mmd`. Bản 21/10 (có VM truenas) không còn dùng.
+> **Bản dễ hiểu, Dũng đã duyệt: [`docs/giai-thich-so-do.md`](../giai-thich-so-do.md) mục Hình 09.**
+>
+> Nội dung bản 04/11/2026. Sơ đồ vẽ lại 16/12 (Phiên D): [`09-deployment.png`](../../diagrams/09-deployment.png). Bản Mermaid 04/11 chuyển sang [`docs/cu/kien-truc-0411/`](../cu/kien-truc-0411/slide10-deployment.mmd); lý do từng thay đổi ở [`diagrams/THAY-DOI.md`](../../diagrams/THAY-DOI.md). Bản 21/10 (có VM truenas) không còn dùng.
 
 #### **Ôn lại khái niệm nền**
 
@@ -14,15 +16,13 @@
 
 #### **Cách đọc sơ đồ**
 
-1. **Trên cùng:** host Kali, gồm công cụ client và nơi chứa file ổ đĩa ảo.
-2. **Mũi tên từ `/data` xuống** nghĩa là "các file qcow2 này là ổ đĩa của máy đó": mỗi node Ceph có 2 file (ổ OS + ổ OSD), tổng 8 file. Khớp với cột đĩa ở slide 9.
-3. **Mỗi khung là một máy.** Đọc từ trái sang phải: ceph1 → ceph4. Trong mỗi khung đọc từ trên xuống.
-4. **Màu và hình dạng ô:**
-   * ô bo góc **xanh dương** = daemon lõi Ceph chạy trong container;
-   * ô bo góc **cam** = gateway chạy trong container (RGW, Samba);
-   * ô **xanh lá** = công cụ client;
-   * ô **xám nét đứt** = CHƯA CHỐT (RGW thứ hai, D10).
-5. **Hình trụ dưới cùng:** pool nằm trải trên các node. **Khung ceph4 viền đứt** và đường nối pool nét đứt: ceph4 chỉ tham gia từ UC5.
+1. **Trên cùng:** host Kali, gồm các công cụ client (aws cli, rclone, boto3, smbclient, ổ `/dev/rbd0`, trình duyệt).
+2. **4 cột là 4 máy**, đọc từ trái sang phải: ceph1 → ceph4. Trong mỗi cột đọc từ trên xuống. Đọc ngang để so sánh: ceph1 và ceph2 gánh nhiều việc nhất, ceph4 chỉ có OSD.
+3. **Màu ô:** xanh dương = daemon lõi Ceph (MON, MGR, MDS, OSD); cam = gateway (RGW trên ceph1, Samba trên ceph2); xanh lá = công cụ client (lệnh quản trị trong `cephadm shell`).
+4. "MGR active", "MDS active" là trạng thái lúc demo. Khi máy đang chạy bị tắt, vai trò active có thể chuyển sang máy khác.
+5. **Ô dưới cùng:** pool trải trên cả 4 node. Dữ liệu RGW dùng EC 2+1, các pool khác giữ 3 bản sao.
+
+Bản mới bỏ: RGW thứ hai trên ceph2 (chưa làm, C6), viền đứt của ceph4 (C7), ô `/data` cùng mũi tên "2 file" (đã có ở sơ đồ hạ tầng).
 
 #### **Giải thích từng khối**
 

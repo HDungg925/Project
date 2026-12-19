@@ -84,7 +84,7 @@
 | `rbd` | replicated ×3, autoscaler **off** | 8 | Image `nhom7-disk` (UC2) |
 | `.mgr`, `.smb` (nếu module tạo) | replicated ×3 | tự động | Nội bộ |
 
-Sơ đồ đầy đủ 5 loại kiến trúc: thư mục [`docs/kien-truc/`](../docs/kien-truc/).
+Sơ đồ kiến trúc (vẽ lại 16/12): thư mục [`diagrams/`](../diagrams/); file giải thích từng sơ đồ: [`docs/kien-truc/`](../docs/kien-truc/).
 
 ---
 

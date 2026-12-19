@@ -368,6 +368,8 @@ ceph -s                                             # HEALTH_OK; 3 mon quorum; 4
 **Chú thích:**
 
 - `until ceph health | grep -q HEALTH_OK; do ceph pg stat; sleep 10; done` — trong lúc cụm chưa về `HEALTH_OK`, cứ 10 giây in tình trạng PG (đang recovery) một lần.
+
+> **Thêm 18/12 (Phiên Demo):** mọi PG đã `active+clean` mà vòng lặp vẫn chạy mãi → xem `ceph health detail`. Lần chạy 18/12 còn `CEPHADM_HOST_CHECK_FAILED: host ceph3 … failed check: Failed to connect … TimeoutError()`: lúc ceph3 tắt, cephadm SSH vào ceph3 bị timeout, cảnh báo chỉ tự xóa ở lần kiểm định kỳ sau (khoảng 10 phút). Xóa ngay: `ceph cephadm check-host ceph3 192.168.122.13` rồi `ceph orch ps ceph3 --refresh`, chờ 30 giây → `HEALTH_OK` [đã chạy 18/12]. Không dùng `ceph mgr fail` (đổi MGR active sang ceph2).
 - `ceph -s` — xem tình trạng cuối: `HEALTH_OK`, đủ 3 MON, 4 OSD.
 
 Đo RAM lúc backfill/recovery (E11): trong lúc vòng lặp trên chạy, ở terminal khác:

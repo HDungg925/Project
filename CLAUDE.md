@@ -38,16 +38,27 @@ Tài liệu và lệnh chỉ chứa placeholder: `<ACCESS_KEY>`, `<SECRET_KEY>`,
 | `TODO.md` | Kế hoạch phiên A–H, quyết định đã chốt, nhận xét của thầy |
 | `docs/tai-lieu-nhom.md` | Tài liệu đầy đủ của nhóm (T0–T13) |
 | `docs/giai-thich-uc.md` | Giải thích 6 use case cho người mới |
-| `docs/kien-truc/` | 5 sơ đồ kiến trúc cũ (04/11): `.mmd`, `.png`, `*-explain.md` |
+| `docs/giai-thich-so-do.md` | Lời giải thích từng sơ đồ mới cho người mới, Dũng duyệt từng hình (thay phần giải thích của `docs/kien-truc/*-explain.md`) |
+| `docs/noi-dung-block-file-object.md` | Nội dung trình bày block / file / object (ví dụ đời thường, ý tưởng slide); không có sơ đồ (D16) |
+| `docs/kiem-chung.md` | Kiểm chứng kỹ thuật (Phiên B): khẳng định · kết luận · nguồn; đầu vào cho D, E, F, G |
+| `docs/demo-ket-qua.md` | Kết quả Phiên Demo: bằng chứng lab 18/12, kết quả quay lại UC1–UC6, điểm khác sơ đồ |
+| `docs/huong-dan-demo.md` | Bàn giao demo cho người thuyết trình: lab, lịch sử, lệnh từng UC, sự cố, câu hỏi |
+| `docs/kich-ban-thuyet-trinh.md` | Kịch bản nói theo từng slide (Phiên F), thời lượng, lời nói kèm video |
+| `docs/on-van-dap.md` | Bộ vấn đáp (Phiên G): câu thầy đã hỏi, câu dễ bị hỏi tiếp theo từng UC, ý chính kèm nguồn; bản in `on-van-dap.docx` |
+| `docs/chuan-bi-thuyet-trinh.md` | Chuẩn bị cho người nói (Phiên G): mốc giờ, chỗ dễ vấp, video dự phòng, góp ý cho kịch bản; bản in `.docx`. `docs/src/md2docx.py` xuất `.md` ra `.docx` |
+| `docs/ra-soat-cuoi.md` | Rà soát cuối (Phiên H): lỗi lệch giữa báo cáo, slide, kịch bản, vấn đáp, sơ đồ theo phiên nên sửa; danh sách xuất file nộp |
+| `docs/kien-truc/` | `*-explain.md`: giải thích 5 góc nhìn kiến trúc (cách đọc sơ đồ đã cập nhật 16/12) |
+| `diagrams/` | `DESIGN-SYSTEM.md` (Phiên C): màu, phông, ký hiệu, cỡ chữ cho sơ đồ + slide + hình báo cáo; `mau/` hình mẫu; 8 sơ đồ mới `NN-ten.html` + `.png` (Phiên D, 02–09); `THAY-DOI.md` rà soát sơ đồ cũ và lý do thay đổi |
 | `docs/ban-ghi-seminar-thu.md` | Bản ghi lời thầy (từ bị nhận dạng sai: xem Phụ lục `TODO.md`) |
 | `docs/huong-dan-thuyet-trinh.md` | Ghi chú của thầy về cách thuyết trình |
-| `docs/cu/` | Tài liệu cũ, chỉ để tham khảo; nội dung ở đây có thể đã lỗi thời |
+| `docs/cu/` | Tài liệu cũ, chỉ để tham khảo; nội dung ở đây có thể đã lỗi thời. `docs/cu/kien-truc-0411/`: 5 sơ đồ Mermaid 04/11 |
 | `runbook/` | Lệnh dựng lab 01–07, đọc từ `runbook/README.md` |
-| `slides/`, `slides/cu/` | Slide mới (Phiên F) / bộ slide cũ v3 |
+| `slides/` | Slide mới (Phiên F): `src/build.py` dựng ra `NT132-Nhom7-Slide.pptx` (ngoài git, nhúng video) |
+| `report/NT132-Nhom7-BaoCao.docx` | Báo cáo cuối kỳ (Phiên E1–E3), dựng từ mẫu `templates/MauBaoCao.docx` bằng `report/src/build.py` (nội dung `noidung.py`, `noidung2.py`; ảnh kết quả `report/anh/`). Dựng lại sẽ ghi đè file `.docx` |
 | `templates/MauBaoCao.docx` | Khung báo cáo (trang bìa phải sửa cho NT132) |
 | `ref/`, `video_demo/` | Chỉ có trên máy, ngoài git |
 
-Thư mục mới (`diagrams/`, `report/`…) do phiên cần đến tạo ra; cập nhật bảng này và `README.md` khi tạo.
+Thư mục mới (`report/`…) do phiên cần đến tạo ra; cập nhật bảng này và `README.md` khi tạo.
 
 ## Skill của dự án
 

@@ -1,12 +1,14 @@
-> Bản 04/11/2026: viết lại theo thiết kế một cụm Ceph (D15), 6 UC (D16). Sơ đồ: `slide06-business.mmd`. Bản 21/10 (có TrueNAS, 5 UC) không còn dùng.
+> **Bản dễ hiểu, Dũng đã duyệt: [`docs/giai-thich-so-do.md`](../giai-thich-so-do.md) mục Hình 02.**
+>
+> Nội dung bản 04/11/2026. Sơ đồ vẽ lại 16/12 (Phiên D): [`02-business.png`](../../diagrams/02-business.png). Bản Mermaid 04/11 chuyển sang [`docs/cu/kien-truc-0411/`](../cu/kien-truc-0411/slide06-business.mmd); lý do từng thay đổi ở [`diagrams/THAY-DOI.md`](../../diagrams/THAY-DOI.md). Bản 21/10 (có TrueNAS, 5 UC) không còn dùng.
 
 #### **Cách đọc sơ đồ**
 
-1. Đọc **tiêu đề** trước, rồi tới **khung xám ở giữa**: đó là ranh giới của nền tảng, ghi rõ "một cụm Ceph". Cái gì ở trong khung là nền tảng làm; cái gì ở ngoài là người hoặc hệ thống bên ngoài.
-2. Nhìn **bên trái**: 3 nhóm dùng nền tảng (người dùng văn phòng, máy chủ cần ổ đĩa, ứng dụng). Nhìn **bên phải**: người vận hành (quản trị viên).
-3. Đọc **từng ô bo tròn từ trên xuống** (UC1 → UC6): dòng 1 là *việc gì*, dòng 2 là *năng lực nghiệp vụ nào* (CAP) và *lợi ích nào* (B1–B3, tra ở ô chú thích).
-4. **Đường nối không có mũi tên** nghĩa là "tác nhân này tham gia use case này". Nó **không** phải luồng dữ liệu; luồng dữ liệu là việc của slide 8.
-5. **Mọi ô UC cùng một màu xanh**: cả 6 do cùng một cụm Ceph phục vụ. (Bản cũ tô UC1 màu cam vì do TrueNAS làm.)
+1. **Khung xanh ở giữa** là ranh giới của nền tảng: "một cụm Ceph". Trong khung là việc nền tảng làm; ngoài khung là người dùng nó.
+2. **Bên trái** là 3 nhóm dùng nền tảng: người dùng văn phòng, máy chủ cần ổ đĩa, lập trình viên. **Bên phải** là quản trị viên.
+3. Đọc **từng ô bo tròn từ trên xuống** (UC1 đến UC6). Mỗi ô là một việc nền tảng làm được (use case). Bản cũ ghi thêm mã CAP, B1–B3 trên ô; bản mới bỏ, bảng truy vết nằm ở chương 3 báo cáo.
+4. **Đường nối không có mũi tên** nghĩa là "tác nhân này dùng use case này". Nó không phải luồng dữ liệu; luồng dữ liệu xem ở hình 04–06.
+5. UC4 ghi "Phân quyền truy cập S3" cho người mới dễ hiểu. Cơ chế bên dưới là mô hình IAM (xem hình 07).
 
 #### **Giải thích từng khối cho người mới**
 

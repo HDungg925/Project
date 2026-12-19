@@ -197,7 +197,8 @@ Hai pool: `cephfs.cephfs.meta` (mục lục, rất nhỏ) và `cephfs.cephfs.dat
 |---|---|
 | RBD khác CephFS? | RBD = ổ trống, **một máy** dùng, máy tự format; CephFS = thư mục chung, nhiều máy cùng mở |
 | 2 máy cùng mount `nhom7-disk`? | **Không** với ext4: hai máy cùng ghi làm hỏng filesystem. Dùng chung thì dùng CephFS |
-| Sao không có gateway? | krbd nói thẳng MON và OSD, nhanh hơn |
+| Sao không có gateway? | Kali tự tính dữ liệu nằm ở OSD nào (CRUSH) nên không cần máy đứng giữa; dữ liệu vẫn đi qua mạng IP tới MON, OSD |
+| Nối bằng gì: FC hay iSCSI? | Không cái nào: qua mạng IP, bằng giao thức riêng của Ceph trên TCP (MON cổng 3300, OSD 6800–7568) |
 | Lộ keyring của Kali? | Chỉ dùng được RBD trong pool `rbd`, không quản trị được cụm |
 
 ---

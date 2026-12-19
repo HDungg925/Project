@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nền tảng lưu trữ phục vụ ai, làm được gì</title>
+  <!-- Phiên D, 16/12/2026. Theo diagrams/DESIGN-SYSTEM.md. Vẽ lại slide06-business (04/11). D9, D14. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink:   #1B1B1B;
+      --color-muted: #5B6B82;
+      --font-sans:   Arial, 'Liberation Sans', Helvetica, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           display: flex; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 790" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="02-business-title 02-business-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+        <title id="02-business-title">Nền tảng lưu trữ phục vụ ai, làm được gì</title>
+        <desc id="02-business-desc">Ba tác nhân bên trái (người dùng văn phòng, máy chủ cần ổ đĩa, lập trình viên) và quản trị viên bên phải dùng 6 use case của một cụm Ceph.</desc>
+        <defs>
+        <marker id="02-business-data" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#1B1B1B"/></marker>
+        <marker id="02-business-ctrl" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#5B6B82"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#FFFFFF"/>
+        <!-- khung -->
+        <rect x="374" y="48" width="556" height="640" rx="8" fill="#E3EEFB" fill-opacity="0.45" stroke="#1E5AA8" stroke-width="2"/>
+        <rect x="390" y="32" width="465.3999999999999" height="32" rx="2" fill="#FFFFFF"/>
+        <text x="398" y="58" font-size="28" font-weight="700" fill="#1E5AA8">Nền tảng lưu trữ: một cụm Ceph</text>
+        <!-- đường -->
+        <path d="M352,116 L388,116" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M352,256 L362,256 Q368,256 368,250 L368,222 Q368,216 374,216 L388,216" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M352,496 L366,496" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M366,316 L366,616" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M366,316 L388,316" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M366,416 L388,416" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M366,616 L388,616" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M938,116 L938,616" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M916,116 L938,116" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M916,216 L938,216" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M916,416 L938,416" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M916,516 L938,516" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M916,616 L938,616" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M938,376 L948,376" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <!-- ô, nhãn, chú thích -->
+        <rect x="388" y="80" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="128.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC1: Chia sẻ file qua SMB</text>
+        <rect x="388" y="180" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="228.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC2: Cấp ổ đĩa khối</text>
+        <rect x="388" y="280" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="328.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC3: Truy cập S3 nhiều client</text>
+        <rect x="388" y="380" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="428.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC4: Phân quyền truy cập S3</text>
+        <rect x="388" y="480" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="528.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC5: Chịu lỗi, thêm node</text>
+        <rect x="388" y="580" width="528" height="72" rx="36.0" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="652.0" y="628.0" font-size="30" font-weight="700" fill="#1B1B1B" text-anchor="middle">UC6: Ngưỡng và giới hạn</text>
+        <rect x="40" y="68" width="312" height="96" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="102" font-size="34" font-weight="700" fill="#1B1B1B">Người dùng</text>
+        <text x="56" y="140" font-size="28" fill="#1B1B1B">văn phòng</text>
+        <rect x="40" y="208" width="312" height="96" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="242" font-size="34" font-weight="700" fill="#1B1B1B">Máy chủ</text>
+        <text x="56" y="280" font-size="28" fill="#1B1B1B">cần ổ đĩa</text>
+        <rect x="40" y="448" width="312" height="96" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="482" font-size="34" font-weight="700" fill="#1B1B1B">Lập trình viên</text>
+        <text x="56" y="520" font-size="28" fill="#1B1B1B">ứng dụng gọi S3</text>
+        <rect x="948" y="328" width="292" height="96" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="964" y="362" font-size="34" font-weight="700" fill="#1B1B1B">Quản trị viên</text>
+        <text x="964" y="400" font-size="28" fill="#1B1B1B">lưu trữ</text>
+        <g font-size="26" fill="#1B1B1B">
+        <rect x="40" y="724" width="48" height="28" rx="14" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+        <text x="96" y="747">Use case</text>
+        <rect x="244.68" y="724" width="28" height="28" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="280.68" y="747">Tác nhân</text>
+        <line x1="429.36" y1="738" x2="477.36" y2="738" stroke="#5B6B82" stroke-width="2"/>
+        <text x="489.36" y="747">Tác nhân dùng use case</text>
+        </g>
+        </svg>
+    </div>
+  </div>
+</body>
+</html>

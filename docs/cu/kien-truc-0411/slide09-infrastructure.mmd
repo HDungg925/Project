@@ -37,10 +37,10 @@ flowchart TB
     HOST ---|"NAT qua host"| INET
     HOST ---|"ổ đĩa ảo<br/>(cấp phát mỏng)"| DATA
     HOST ---|"là .1"| NET
-    NET ---|"80 S3 · 8443 dashboard<br/>MON 3300, 6789<br/>OSD 6800–7300"| VM_C1
-    NET ---|"445 SMB<br/>MON 3300, 6789<br/>OSD 6800–7300"| VM_C2
-    NET ---|"MON 3300, 6789<br/>OSD 6800–7300"| VM_C3
-    NET ---|"OSD 6800–7300"| VM_C4
+    NET ---|"80 S3 · 8443 dashboard<br/>MON 3300, 6789<br/>OSD 6800–7568"| VM_C1
+    NET ---|"445 SMB<br/>MON 3300, 6789<br/>OSD 6800–7568"| VM_C2
+    NET ---|"MON 3300, 6789<br/>OSD 6800–7568"| VM_C3
+    NET ---|"OSD 6800–7568"| VM_C4
 
     linkStyle 0 stroke:#616161,stroke-width:2px,stroke-dasharray:6 4
     linkStyle 1,2,3,4,5,6 stroke:#37474F,stroke-width:2px

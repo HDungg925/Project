@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hạ tầng: laptop, host, mạng và 4 VM</title>
+  <!-- Phiên D, 16/12/2026. Theo diagrams/DESIGN-SYSTEM.md. Sửa slide09-infrastructure (04/11). N-1 đến N-12, D12. RAM, vCPU theo runbook 02 (cần kiểm virsh dominfo). -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink:   #1B1B1B;
+      --color-muted: #5B6B82;
+      --font-sans:   Arial, 'Liberation Sans', Helvetica, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           display: flex; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 716" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="08-infrastructure-title 08-infrastructure-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+        <title id="08-infrastructure-title">Hạ tầng: laptop, host, mạng và 4 VM</title>
+        <desc id="08-infrastructure-desc">Laptop chạy host Kali với KVM, địa chỉ 192.168.122.1. Host nối phân vùng /data chứa ổ cứng ảo của 4 máy ảo, và nối mạng ảo virbr0 (NAT, 192.168.122.0/24, IP cố định theo MAC). Bốn máy ảo ceph1 đến ceph4 (192.168.122.11 đến .14) cắm vào virbr0; mỗi ô ghi địa chỉ IP và các cổng mở.</desc>
+        <defs>
+        <marker id="08-infrastructure-data" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#1B1B1B"/></marker>
+        <marker id="08-infrastructure-ctrl" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#5B6B82"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#FFFFFF"/>
+        <!-- khung -->
+        <rect x="40" y="40" width="1200" height="588" rx="8" fill="#EEE9F7" fill-opacity="0.45" stroke="#5B3FA0" stroke-width="2"/>
+        <rect x="56" y="24" width="440" height="32" rx="2" fill="#FFFFFF"/>
+        <text x="64" y="50" font-size="28" font-weight="700" fill="#5B3FA0">Laptop i5-12450H, RAM 24 GB</text>
+        <!-- đường kết nối -->
+        <path d="M344,154 L444,154" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M764,154 L864,154" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M1040,236 L1040,262" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M199,262 L1081,262" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M199,262 L199,296" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M493,262 L493,296" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M787,262 L787,296" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <path d="M1081,262 L1081,296" fill="none" stroke="#5B6B82" stroke-width="2"/>
+        <!-- ô -->
+        <rect x="64" y="72" width="280" height="164" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="80" y="106" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">Ổ ĐĨA</text>
+        <text x="80" y="146" font-size="34" font-weight="700" fill="#1B1B1B">/data</text>
+        <text x="80" y="182" font-size="28" fill="#1B1B1B">chứa ổ cứng ảo</text>
+        <text x="80" y="218" font-size="28" fill="#1B1B1B">của 4 máy ảo</text>
+        <rect x="444" y="72" width="320" height="164" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="460" y="106" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">HOST</text>
+        <text x="460" y="146" font-size="34" font-weight="700" fill="#1B1B1B">Kali + KVM</text>
+        <text x="460" y="182" font-size="28" fill="#1B1B1B">chạy 4 máy ảo</text>
+        <text x="460" y="218" font-size="28" fill="#1B1B1B">IP 192.168.122.1</text>
+        <rect x="864" y="72" width="352" height="164" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="880" y="106" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">MẠNG</text>
+        <text x="880" y="146" font-size="34" font-weight="700" fill="#1B1B1B">virbr0 (NAT)</text>
+        <text x="880" y="182" font-size="28" fill="#1B1B1B">192.168.122.0/24</text>
+        <text x="880" y="218" font-size="28" fill="#1B1B1B">IP cố định theo MAC</text>
+        <rect x="359" y="116" width="69" height="34" fill="#FFFFFF"/>
+        <text x="394" y="142" font-size="28" fill="#5B6B82" text-anchor="middle">ổ ảo</text>
+        <rect x="64" y="296" width="270" height="308" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="80" y="330" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">VM</text>
+        <text x="80" y="370" font-size="34" font-weight="700" fill="#1B1B1B">ceph1</text>
+        <text x="80" y="406" font-size="28" fill="#1B1B1B">192.168.122.11</text>
+        <text x="80" y="442" font-size="28" fill="#1B1B1B">S3 80</text>
+        <text x="80" y="478" font-size="28" fill="#1B1B1B">dashboard 8443</text>
+        <text x="80" y="514" font-size="28" fill="#1B1B1B">MON 3300, 6789</text>
+        <text x="80" y="550" font-size="28" fill="#1B1B1B">6800–7568</text>
+        <text x="80" y="586" font-size="28" fill="#1B1B1B">(OSD, MDS, MGR)</text>
+        <rect x="358" y="296" width="270" height="308" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="374" y="330" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">VM</text>
+        <text x="374" y="370" font-size="34" font-weight="700" fill="#1B1B1B">ceph2</text>
+        <text x="374" y="406" font-size="28" fill="#1B1B1B">192.168.122.12</text>
+        <text x="374" y="442" font-size="28" fill="#1B1B1B">SMB 445</text>
+        <text x="374" y="478" font-size="28" fill="#1B1B1B">MON 3300, 6789</text>
+        <text x="374" y="514" font-size="28" fill="#1B1B1B">6800–7568</text>
+        <text x="374" y="550" font-size="28" fill="#1B1B1B">(OSD, MDS, MGR)</text>
+        <rect x="652" y="296" width="270" height="308" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="668" y="330" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">VM</text>
+        <text x="668" y="370" font-size="34" font-weight="700" fill="#1B1B1B">ceph3</text>
+        <text x="668" y="406" font-size="28" fill="#1B1B1B">192.168.122.13</text>
+        <text x="668" y="442" font-size="28" fill="#1B1B1B">MON 3300, 6789</text>
+        <text x="668" y="478" font-size="28" fill="#1B1B1B">6800–7568</text>
+        <text x="668" y="514" font-size="28" fill="#1B1B1B">(OSD)</text>
+        <rect x="946" y="296" width="270" height="308" rx="6" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="962" y="330" font-size="28" font-weight="700" fill="#5B3FA0" letter-spacing="1">VM</text>
+        <text x="962" y="370" font-size="34" font-weight="700" fill="#1B1B1B">ceph4</text>
+        <text x="962" y="406" font-size="28" fill="#1B1B1B">192.168.122.14</text>
+        <text x="962" y="442" font-size="28" fill="#1B1B1B">6800–7568</text>
+        <text x="962" y="478" font-size="28" fill="#1B1B1B">(OSD)</text>
+        <g font-size="26" fill="#1B1B1B">
+        <rect x="40" y="656" width="28" height="28" rx="4" fill="#EEE9F7" stroke="#5B3FA0" stroke-width="2.5"/>
+        <text x="76" y="679">Hạ tầng</text>
+        <line x1="211" y1="670" x2="259" y2="670" stroke="#5B6B82" stroke-width="2"/>
+        <text x="271" y="679">Kết nối</text>
+        </g>
+        <text x="1240" y="679" font-size="26" fill="#5B6B82" text-anchor="end">Trong ô VM: địa chỉ IP, rồi các cổng mở</text>
+        </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -446,7 +446,9 @@ rm -f /tmp/alice-doc.pdf
 - `aws s3 cp nho.txt … --profile nhom7-owner` — cùng lệnh nhưng bằng chủ bucket: ghi được (để so sánh).
 - `rm -f /tmp/alice-doc.pdf` — xóa file tạm vừa tải về.
 
-**✅ Đạt khi:** D1 thành công; D2 báo `An error occurred (AccessDenied) when calling the PutObject operation`; `nhom7-owner` ghi được.
+**✅ Đạt khi:** D1 thành công; D2 bị từ chối (RGW trả `403 AccessDenied`); `nhom7-owner` ghi được.
+
+> **Sửa 18/12 (Phiên Demo):** aws cli trên Kali **không in** chữ `AccessDenied` mà in `… PutObject operation: None` hoặc `aws: [ERROR]: argument of type 'NoneType' is not a container or iterable`. Đây là lỗi hiển thị của aws cli; RGW vẫn trả đúng `403` + `<Code>AccessDenied</Code>` [đã chạy 18/12, `--debug`]. Muốn thấy mã lỗi trên màn hình: chạy lệnh với `--debug 2>&1 | grep -oE '"PUT [^"]*" [0-9]{3}|<Code>[^<]*</Code>'`, hoặc dùng hàm `s3try` (in một dòng `→ HTTP 403 AccessDenied`) ở `docs/demo-ket-qua.md` mục 2.
 
 <details>
 <summary><b>Tầng 2 (Should): IAM Accounts + group — [docs Tentacle accounts], chưa chạy</b></summary>
@@ -609,19 +611,24 @@ Chỉ làm khi `ceph -s` là `HEALTH_OK` và không có recovery/backfill (khôn
 
 ```bash
 # @ceph1 (root)
-ceph osd df                                    # đọc %USE lớn nhất, ví dụ X = 6.5%
+ceph osd df                                    # cột %USE của từng OSD
 ceph osd dump | grep ratio                     # mặc định: full 0.95, backfillfull 0.9, nearfull 0.85
-# Đặt 3 ngưỡng ngay trên X, đúng thứ tự nearfull < backfillfull < full (ví dụ X = 6.5%):
-ceph osd set-nearfull-ratio 0.07
-ceph osd set-backfillfull-ratio 0.075
-ceph osd set-full-ratio 0.08
+# Tính 3 ngưỡng từ %USE lớn nhất X (đơn vị %): X+0.4 %, X+0.6 %, X+0.8 % — KHÔNG chép số ví dụ
+X=$(ceph osd df -f json | jq '[.nodes[].utilization] | max'); echo "%USE lớn nhất: $X %"
+read NF BF FU < <(python3 -c "x=$X/100; print(round(x+0.004,4), round(x+0.006,4), round(x+0.008,4))"); echo "$NF $BF $FU"
+ceph osd set-nearfull-ratio $NF
+ceph osd set-backfillfull-ratio $BF
+ceph osd set-full-ratio $FU
 ```
+
+> **Sửa 18/12 (Phiên Demo):** bản cũ ghi thẳng `0.07 / 0.075 / 0.08` (số ví dụ cho X = 6,5 %). Lab thật chỉ có X ≈ 0,8–1,4 %, nên ngày 18/11 ghi 6 file 200 MB vẫn không chạm ngưỡng 8 % và UC6-V1 "không chặn" [video 18/11]. Với ngưỡng tính từ X như trên (mỗi file 200 MB làm mỗi OSD tăng khoảng 0,65 % vì EC 2+1 trên 3 OSD 15 GiB), file thứ 3 bị từ chối, cụm báo `HEALTH_ERR … OSD_FULL: 3 full osd(s)` [đã chạy 18/12]. RGW **từ chối ngay** (aws cli in `NoneType`), không treo; mã lỗi HTTP cụ thể chưa ghi `[?]`.
 
 **Chú thích:**
 
 - `ceph osd df` — xem mỗi OSD đã dùng bao nhiêu phần trăm (cột %USE).
 - `ceph osd dump | grep ratio` — xem 3 ngưỡng đầy hiện tại của cụm.
-- `ceph osd set-nearfull-ratio 0.07`, `set-backfillfull-ratio 0.075`, `set-full-ratio 0.08` — hạ 3 ngưỡng xuống ngay trên mức đang dùng (ví dụ 7%, 7,5%, 8%) để cụm nhanh chóng bị coi là "đầy"; phải giữ thứ tự nearfull < backfillfull < full.
+- `X=$(ceph osd df -f json | jq …)` — lấy %USE lớn nhất trong các OSD; dòng `read NF BF FU …` tính 3 ngưỡng X+0,4 %, X+0,6 %, X+0,8 % (dạng tỉ lệ, ví dụ 0.0122).
+- `ceph osd set-nearfull-ratio $NF`, `set-backfillfull-ratio $BF`, `set-full-ratio $FU` — hạ 3 ngưỡng xuống ngay trên mức đang dùng để cụm nhanh chóng bị coi là "đầy"; giữ thứ tự nearfull < backfillfull < full.
 
 ```bash
 # @kali — ghi tới khi bị chặn

@@ -1,13 +1,17 @@
-> Bản 04/11/2026: viết lại theo thiết kế một cụm Ceph (D15), 6 UC (D16). Sơ đồ: `slide08-integration.mmd`. Luồng 1 viết mới (ghi file qua SMB, thay cho Cloud Sync cũ); Luồng 2, 3 giữ ý cũ, đổi số UC (UC3 cũ → UC4, UC4 cũ → UC5).
+> **Bản dễ hiểu, Dũng đã duyệt: [`docs/giai-thich-so-do.md`](../giai-thich-so-do.md) mục Hình 04 (và 05, 06 khi duyệt xong).**
+>
+> Nội dung bản 04/11/2026. Sơ đồ vẽ lại 16/12 (Phiên D): [`04-luong-uc1-smb.png`](../../diagrams/04-luong-uc1-smb.png), [`05-luong-uc4-phan-quyen.png`](../../diagrams/05-luong-uc4-phan-quyen.png), [`06-luong-uc5-chiu-loi.png`](../../diagrams/06-luong-uc5-chiu-loi.png) (tách 3 hình, mỗi luồng một hình). Bản Mermaid 04/11 chuyển sang [`docs/cu/kien-truc-0411/`](../cu/kien-truc-0411/slide08-integration.mmd); lý do từng thay đổi ở [`diagrams/THAY-DOI.md`](../../diagrams/THAY-DOI.md). Luồng 1 viết mới 04/11 (ghi file qua SMB); Luồng 2, 3 giữ ý cũ.
 
 #### **Cách đọc sơ đồ**
 
-1. Đọc tiêu đề, rồi đi **từ trái sang phải qua 3 làn**. **Trong mỗi làn, đọc từ trên xuống.**
-2. Mũi tên là **chiều request hoặc dữ liệu đi**. Lưu ý: khác slide 7, nơi mũi tên là "ai gọi ai".
-3. Chữ trên mũi tên là giao diện, **thứ tự bước** (1, 2) hoặc điều kiện rẽ nhánh (sai/đúng, có quyền/không có quyền).
-4. Màu ô giữ nguyên quy ước: xanh lá = client, **cam = gateway** (Samba, RGW), xanh dương = lõi Ceph.
-5. **Ô trắng** không phải thành phần đang chạy. Nó là kết quả (403, được phép) hoặc máy đã tắt.
-6. Mũi tên có **đầu ✕** nghĩa là thành phần đó không được dùng tới. Dấu ✕ khá nhỏ khi chiếu, nên nhãn "bỏ qua (down)" và chữ "ĐÃ TẮT" mới là thứ truyền nghĩa chính.
+Bản cũ để 3 luồng trong một hình. Bản mới tách thành 3 hình, mỗi hình đi kèm slide của UC đó (UC1, UC4, UC5), vì 3 luồng không có ô chung.
+
+1. Mỗi hình đọc **từ trái sang phải, rồi xuống**. Mũi tên là **chiều request hoặc dữ liệu đi**.
+2. Chữ trên mũi tên là thứ tự bước ("1.", "2.") hoặc điều kiện rẽ nhánh (sai/đúng, có Allow/không có Allow).
+3. Màu ô: xanh lá = client, cam = gateway (Samba, RGW), xanh dương = lõi Ceph. **Ô trắng viền mảnh** là kết quả (403, được phép, md5 khớp), không phải thành phần đang chạy.
+4. **Hình 04 (UC1):** bước 1 Samba hỏi MDS tạo mục file (mũi tên mảnh, điều khiển), bước 2 Samba ghi dữ liệu thẳng tới OSD chính, OSD chính gửi 2 bản sao.
+5. **Hình 05 (UC4):** RGW xác thực trước (sai chữ ký thì 403), rồi phân quyền theo bucket policy. PUT không có dòng Allow nên bị **mặc định cấm** (403 AccessDenied).
+6. **Hình 06 (UC5):** ceph3 vẫn giữ màu OSD, ghi "đã tắt", **không có mũi tên tới nó**. OSD chính chỉ cần **gom đủ 2 trong 3 mảnh** (EC 2+1) là trả được file.
 
 #### **Ôn lại khái niệm nền trước khi vào từng luồng**
 

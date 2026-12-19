@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UC4: xác thực rồi phân quyền một request S3</title>
+  <!-- Phiên D, 16/12/2026. Theo diagrams/DESIGN-SYSTEM.md. Tách từ slide08-integration (04/11), luồng 2. I-2, I-5. Policy: runbook 05, mục 5.6. -->
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --color-paper: #FFFFFF;
+      --color-ink:   #1B1B1B;
+      --color-muted: #5B6B82;
+      --font-sans:   Arial, 'Liberation Sans', Helvetica, sans-serif;
+    }
+    body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink);
+           display: flex; justify-content: center; padding: 2rem; }
+    .frame { max-width: 1320px; width: 100%; }
+    .diagram-container { width: 100%; overflow-x: auto; }
+    svg { width: 100%; min-width: 1280px; display: block; }
+    @media print { .diagram-container { overflow-x: visible; } svg { min-width: 0; } }
+  </style>
+</head>
+<body>
+  <div class="frame">
+    <div class="diagram-container">
+      <svg viewBox="0 0 1280 560" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="05-luong-uc4-phan-quyen-title 05-luong-uc4-phan-quyen-desc" font-family="Arial, 'Liberation Sans', Helvetica, sans-serif">
+        <title id="05-luong-uc4-phan-quyen-title">UC4: xác thực rồi phân quyền một request S3</title>
+        <desc id="05-luong-uc4-phan-quyen-desc">alice-ro gửi PUT nho.txt. RGW xác thực chữ ký: sai thì 403. Đúng thì RGW đọc bucket policy: không có dòng Allow cho PUT nên bị cấm mặc định, 403 AccessDenied; GET và LIST có Allow nên được phép.</desc>
+        <defs>
+        <marker id="05-luong-uc4-phan-quyen-data" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#1B1B1B"/></marker>
+        <marker id="05-luong-uc4-phan-quyen-ctrl" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><polygon points="0 0, 10 4, 0 8" fill="#5B6B82"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#FFFFFF"/>
+        <!-- khung -->
+        <!-- đường -->
+        <path d="M260,124 L360,124" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <path d="M620,124 L720,124" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <path d="M440,188 L440,300" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <path d="M800,224 L800,300" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <path d="M980,124 L1140,124 Q1150,124 1150,134 L1150,300" fill="none" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <!-- ô, nhãn, chú thích -->
+        <rect x="40" y="60" width="220" height="128" rx="6" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="56" y="94" font-size="28" font-weight="700" fill="#2E7D32" letter-spacing="1">CLIENT</text>
+        <text x="56" y="134" font-size="34" font-weight="700" fill="#1B1B1B">alice-ro</text>
+        <text x="56" y="172" font-size="28" fill="#1B1B1B">PUT nho.txt</text>
+        <rect x="360" y="60" width="260" height="128" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="376" y="94" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">RGW</text>
+        <text x="376" y="134" font-size="34" font-weight="700" fill="#1B1B1B">Xác thực</text>
+        <text x="376" y="172" font-size="28" fill="#1B1B1B">chữ ký SigV4</text>
+        <rect x="720" y="60" width="260" height="164" rx="6" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="736" y="94" font-size="28" font-weight="700" fill="#C2410C" letter-spacing="1">RGW</text>
+        <text x="736" y="134" font-size="34" font-weight="700" fill="#1B1B1B">Phân quyền</text>
+        <text x="736" y="172" font-size="28" fill="#1B1B1B">đọc bucket</text>
+        <text x="736" y="208" font-size="28" fill="#1B1B1B">policy</text>
+        <rect x="360" y="300" width="260" height="104" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="376" y="340" font-size="28" fill="#1B1B1B">403</text>
+        <text x="376" y="376" font-size="28" fill="#1B1B1B">chữ ký sai</text>
+        <rect x="720" y="300" width="260" height="140" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="736" y="340" font-size="28" fill="#1B1B1B">403</text>
+        <text x="736" y="376" font-size="28" fill="#1B1B1B">AccessDenied,</text>
+        <text x="736" y="412" font-size="28" fill="#1B1B1B">mặc định cấm</text>
+        <rect x="1060" y="300" width="180" height="104" rx="6" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="1076" y="340" font-size="28" fill="#1B1B1B">GET, LIST</text>
+        <text x="1076" y="376" font-size="28" fill="#1B1B1B">được phép</text>
+        <rect x="282" y="86" width="56" height="34" fill="#FFFFFF"/>
+        <text x="310" y="112" font-size="28" font-weight="700" fill="#1B1B1B" text-anchor="middle">S3</text>
+        <rect x="630" y="86" width="81" height="34" fill="#FFFFFF"/>
+        <text x="670" y="112" font-size="28" font-weight="700" fill="#1B1B1B" text-anchor="middle">đúng</text>
+        <rect x="448" y="228" width="57" height="34" fill="#FFFFFF"/>
+        <text x="456" y="254" font-size="28" font-weight="700" fill="#1B1B1B" text-anchor="start">sai</text>
+        <rect x="808" y="244" width="225" height="34" fill="#FFFFFF"/>
+        <text x="816" y="270" font-size="28" font-weight="700" fill="#1B1B1B" text-anchor="start">không có Allow</text>
+        <rect x="997" y="86" width="135" height="34" fill="#FFFFFF"/>
+        <text x="1065" y="112" font-size="28" font-weight="700" fill="#1B1B1B" text-anchor="middle">có Allow</text>
+        <g font-size="26" fill="#1B1B1B">
+        <rect x="40" y="496" width="28" height="28" rx="4" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2.5"/>
+        <text x="76" y="519">Client</text>
+        <rect x="189.84" y="496" width="28" height="28" rx="4" fill="#FFE9CC" stroke="#C2410C" stroke-width="2.5"/>
+        <text x="225.84" y="519">Gateway</text>
+        <rect x="375.56000000000006" y="496" width="28" height="28" rx="4" fill="#FFFFFF" stroke="#1B1B1B" stroke-width="1"/>
+        <text x="411.56000000000006" y="519">Kết quả</text>
+        <line x1="546.2" y1="510" x2="594.2" y2="510" stroke="#1B1B1B" stroke-width="3" marker-end="url(#05-luong-uc4-phan-quyen-data)"/>
+        <text x="606.2" y="519">Request</text>
+        </g>
+        </svg>
+    </div>
+  </div>
+</body>
+</html>

@@ -52,7 +52,7 @@ Tài liệu và lệnh chỉ chứa placeholder: `<ACCESS_KEY>`, `<SECRET_KEY>`,
 | `docs/ban-ghi-seminar-thu.md` | Bản ghi lời thầy (từ bị nhận dạng sai: xem Phụ lục `TODO.md`) |
 | `docs/huong-dan-thuyet-trinh.md` | Ghi chú của thầy về cách thuyết trình |
 | `docs/cu/` | Tài liệu cũ, chỉ để tham khảo; nội dung ở đây có thể đã lỗi thời. `docs/cu/kien-truc-0411/`: 5 sơ đồ Mermaid 04/11 |
-| `runbook/` | Lệnh dựng lab 01–07, đọc từ `runbook/README.md` |
+| `runbook/` | Lệnh dựng lab 01–07, đọc từ `runbook/README.md`; `08-lab-may-16gb.md`: bản rút gọn 3 VM cho máy Kali 16 GB, mọi lệnh chạy từ Kali |
 | `slides/` | Slide mới (Phiên F): `src/build.py` dựng ra `NT132-Nhom7-Slide.pptx` (ngoài git, nhúng video) |
 | `report/NT132-Nhom7-BaoCao.docx` | Báo cáo cuối kỳ (Phiên E1–E3), dựng từ mẫu `templates/MauBaoCao.docx` bằng `report/src/build.py` (nội dung `noidung.py`, `noidung2.py`; ảnh kết quả `report/anh/`). Dựng lại sẽ ghi đè file `.docx` |
 | `templates/MauBaoCao.docx` | Khung báo cáo (trang bìa phải sửa cho NT132) |

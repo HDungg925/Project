@@ -27,7 +27,7 @@
 | `docs/ban-ghi-seminar-thu.md` | Bản ghi lời thầy nhận xét buổi seminar thử (giải nghĩa ở Phụ lục `TODO.md`) |
 | `docs/huong-dan-thuyet-trinh.md` | Ghi chú của thầy về cách làm bài thuyết trình |
 | `docs/cu/` | Tài liệu cũ, chỉ để tham khảo (`kien-truc-0411/`: sơ đồ Mermaid 04/11) |
-| `runbook/` | Hướng dẫn dựng lab từng bước (01–07), bắt đầu từ `runbook/README.md` |
+| `runbook/` | Hướng dẫn dựng lab từng bước (01–07), bắt đầu từ `runbook/README.md`; `08-lab-may-16gb.md` là bản rút gọn 3 VM cho máy Kali 16 GB |
 | `slides/` | Slide mới (Phiên F): `src/build.py` dựng ra `NT132-Nhom7-Slide.pptx` (ngoài git) |
 | `report/` | Báo cáo cuối kỳ `.docx` (Phiên E1–E3); `src/` script dựng, `anh/` ảnh kết quả cắt từ video |
 | `templates/` | Mẫu báo cáo `.docx` |

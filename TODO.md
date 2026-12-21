@@ -16,7 +16,7 @@
 | C | DESIGN-SYSTEM.md (skill `diagram-design`) | A | B | 16/12 | [x] 16/12 |
 | D | Vẽ lại sơ đồ | B, C | E1 | 17/12 | [x] 18/12 (8 hình duyệt, chưa commit) |
 | E1 | Báo cáo: mở đầu, ch.1 Tổng quan, ch.2 Cơ sở lý thuyết | B | D | 17/12 | [~] 18/12 (bản `.docx` chờ Dũng duyệt) |
-| Demo | Sửa UC lỗi (UC5, UC6), kiểm lab, quay video UC4–UC6 (thêm 18/12) | D | E1, F (slide khái niệm) | 18–19/12 | [x] 18/12 (7 video, chưa commit) |
+| Demo | Sửa UC lỗi (UC5, UC6), kiểm lab, quay video UC4–UC6 (thêm 18/12) | D | E1, F (slide khái niệm) | 18–19/12 | [x] 18/12 (7 video, chưa commit); 21/12 thêm runbook 08 cho máy 16 GB |
 | E2–E3 | Báo cáo: ch.3 Phân tích kiến trúc, ch.4 Hiện thực, ch.5 Kiểm thử, Kết luận, danh mục, tài liệu tham khảo (**gộp một phiên 19/12**: cùng sửa một file `.docx`; phiên này nhận luôn góp ý E1 của Dũng) | D, E1, Demo | F | 19–21/12 | [~] 19/12 (bản đủ 6 chương chờ Dũng duyệt; chờ PNG mới hình 02, 06, 09) |
 | F | Làm lại slide (slide use case và phụ lục ảnh chờ Demo) | B, C, D; Demo cho slide UC | E1, E2 | 18–20/12 | [~] 19/12 (bộ slide + kịch bản chờ Dũng duyệt, chưa commit) |
 | G | Kịch bản nói + ôn vấn đáp + tập demo | F, Demo | — | 20/12 | [x] 19/12 (bộ vấn đáp + chuẩn bị người nói, chưa commit; không tập demo trên lab) |
@@ -213,6 +213,9 @@
 - [x] Viết tài liệu bàn giao demo cho người thuyết trình không dựng lab: `docs/huong-dan-demo.md` — 18/12
 - [x] Quay cụm về 3 node: revert snapshot `quay-1812` rồi `ceph osd unset noout` (Dũng chạy) — 19/12
 - [x] Chụp trang Roles của dashboard (9 role, 19 scope × 4 quyền) làm hình dự phòng vấn đáp: `slides/src/anh/dashboard-roles.png`, `dashboard-role-administrator.png` (demo-ket-qua mục 5) — 19/12
+- [x] `/grill-me` (21/12): hướng dẫn dựng lại lab cho Tiến Dũng tự tập và hiểu (không demo trực tiếp), máy Kali 16 GB; bỏ cách chuyển VM qua mạng (hai máy không chung mạng); 3 VM RAM 4,5 / 4 / 3 GiB, ceph4 (UC5a) là tùy chọn; mọi lệnh chạy từ một terminal Kali; giải thích từng lệnh làm gì, vì sao; nhắc quan sát dashboard — 21/12
+- [x] Viết `runbook/08-lab-may-16gb.md` (không sửa runbook 01–07). Mức RAM và cách chạy 3 VM chưa chạy thử `[dự kiến]` — 21/12
+- [ ] Tiến Dũng dựng thử theo runbook 08, báo lại chỗ sai hoặc thiếu RAM để sửa
 
 ## Phiên G · Kịch bản nói + ôn vấn đáp
 

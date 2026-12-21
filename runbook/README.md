@@ -25,6 +25,7 @@
 | 5 | [05-clients-use-cases.md](05-clients-use-cases.md) | Client trên Kali (smbclient, rbd, aws cli, rclone, boto3) + chuẩn bị và nghiệm thu UC1–UC6 | Kali, ceph1 | 60–90 phút |
 | 6 | [06-scale-out-node.md](06-scale-out-node.md) | Chuẩn bị `ceph4` để thêm lúc **không có Internet**; tập "thêm node" và "node chết" (UC5) | ceph4, ceph1, Kali | 45–60 phút |
 | 7 | [07-operations-troubleshooting.md](07-operations-troubleshooting.md) | Tắt/bật cụm, snapshot, dọn dẹp, xử lý sự cố, khác biệt so với T7 của tài liệu nhóm | Kali, ceph1 | — |
+| 8 | [08-lab-may-16gb.md](08-lab-may-16gb.md) | **Bản rút gọn, đọc riêng:** dựng lại lab 3 VM trên máy Kali 16 GB, mọi lệnh chạy từ một terminal Kali, giải thích từng lệnh, chạy lại các UC (thêm 21/12) | Kali | 5–7 giờ |
 
 **Thứ tự bắt buộc:** 0 → 1 → 2 → 3 → 4 → 5 → 6. Trong bước 4, **SMB làm ngay sau CephFS, trước RGW** (quyết định D20, gotcha F1: module `smb` còn "under active development", phải biết sớm nó chạy được hay không).
 
